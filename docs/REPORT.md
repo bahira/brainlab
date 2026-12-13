@@ -1,6 +1,6 @@
 # Report
 
-Generated from 3 artifact(s): 3 valid, 0 invalid.
+Generated from 4 artifact(s): 4 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -73,4 +73,31 @@ run before the layer-range fix; superseded by the next run
 | `note` | edit verified on disk: the weights did change, so this is a negative result, not a bug |
 
 _git head: 2b5bfe7 · 2026-12-13T13:51:44.500445Z_
+
+## corpus-dedup
+
+Exact dups by sha256 of normalized text; near-dups greedy over 5-token shingles; token saving counted on dropped messages.
+
+### results
+
+| key | value |
+|---|---|
+| `messages` | 454 |
+| `tokens_total` | 2.032e+05 |
+| `exact_dup_messages` | 17 |
+| `exact_dup_token_saving` | 34 |
+| `near_dup_messages` | 1 |
+| `near_dup_pairs_jaccard_0.8` | 1 |
+| `near_dup_token_saving` | 863 |
+| `total_token_saving` | 897 |
+| `token_saving_pct` | 0.44 |
+| `tokenizer` | Qwen2.5 tokenizer |
+| `jaccard_threshold` | 0.8 |
+| `shingle_tokens` | 5 |
+
+### controls
+
+_none_
+
+_git head: 1650344 · 2026-12-13T14:52:04.249117Z_
 

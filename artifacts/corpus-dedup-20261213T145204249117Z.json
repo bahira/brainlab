@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "name": "corpus-dedup",
+  "timestamp": "2026-12-13T14:52:04.249117Z",
+  "git_head": "1650344",
+  "config": {
+    "dataset": "sft/dataset.jsonl",
+    "jaccard": 0.8,
+    "shingle": 5,
+    "tokenizer": "Qwen2.5 tokenizer"
+  },
+  "results": {
+    "messages": 454,
+    "tokens_total": 203216,
+    "exact_dup_messages": 17,
+    "exact_dup_token_saving": 34,
+    "near_dup_messages": 1,
+    "near_dup_pairs_jaccard_0.8": 1,
+    "near_dup_token_saving": 863,
+    "total_token_saving": 897,
+    "token_saving_pct": 0.44,
+    "tokenizer": "Qwen2.5 tokenizer",
+    "jaccard_threshold": 0.8,
+    "shingle_tokens": 5
+  },
+  "controls": null,
+  "notes": "Exact dups by sha256 of normalized text; near-dups greedy over 5-token shingles; token saving counted on dropped messages."
+}
