@@ -13,6 +13,11 @@ def procrustes(A, B):
     """A: [n, da] donor, B: [n, db] receiver. Returns W [db, da] and scale s."""
     M = B.T @ A
     U, S, Vt = np.linalg.svd(M, full_matrices=False)
+    if U.shape[0] == Vt.shape[1] and np.linalg.det(U @ Vt) < 0:
+        # canonical gauge: whose S has a zero singular value (rank-deficient anchors)
+        # the polar factor is a reflection, and the sign of each null direction is
+        # arbitrary. Fixing det(W) = +1 makes the fit reproducible across runs/LAPACK.
+        U[:, -1] *= -1
     W = U @ Vt
     P = A @ W.T
     s = float((B * P).sum() / (P * P).sum())

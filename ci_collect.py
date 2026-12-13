@@ -47,3 +47,18 @@ if abl:
             "ppl_before": abl.get("ppl_before"), "ppl_after": abl.get("ppl_after")},
            {"separation_max": max(abl.get("separation", [0]))},
            "CI models job")
+
+xp = load("xpv4_retrieval.json")
+if xp:
+    full, masked = xp.get("full", {}), xp.get("masked", {})
+    record("xpv4-index", xp.get("config", {}),
+           {"ok": xp.get("ok"), "build_s": xp.get("build_s"),
+            "o1_agree_full": full.get("o1_agree"), "lnz_err_full": full.get("lnz_err"),
+            "o1_open_full": full.get("o1_open"), "o2_open_full": full.get("o2_open"),
+            "neff_full": full.get("neff"), "o1_ms_full": full.get("o1_ms"), "o2_ms_full": full.get("o2_ms"),
+            "o1_agree_masked": masked.get("o1_agree"), "lnz_err_masked": masked.get("lnz_err"),
+            "o1_open_masked": masked.get("o1_open"), "o2_open_masked": masked.get("o2_open"),
+            "neff_masked": masked.get("neff"), "grad_fd_rel_err": xp.get("grad_fd_rel_err")},
+           {"ood_opened": xp.get("ood_opened"),
+            "reading": "exactness vs brute force is the control; the OOD query opens every block, so pruning is a no-needle phenomenon"},
+           "CI models job")

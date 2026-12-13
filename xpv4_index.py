@@ -1,0 +1,126 @@
+"""XPv4-style exact index: block pruning with dual bounds, masked queries, certified softmax.
+
+The substrate every XENO prompt file shares: an index over ~1M keys answering
+
+    O1: t* = argmax_t <Q, K_t>
+    O2: ln Z(beta) = ln sum_t exp(beta <Q, K_t>),  E[V] = sum_t p_t V_t
+
+exactly, by opening only the blocks whose upper bound can still matter.
+
+Two bounds per block (B = 256 keys):
+  UB_box  : sum_d Q[d] * (max_t K_t[d] if Q[d] >= 0 else min_t K_t[d])   (Hölder, signed)
+  UB_ball : <Q, mu_B> + ||Q|| * R_B,  R_B = max_t ||K_t - mu_B||      (Cauchy-Schwarz)
+  UB      = min(UB_box, UB_ball)
+
+Outward rounding: bounds are widened by eta = 1 + 1e-6 and one ulp before use, so a
+float32/float64 round-off can never prune a block that should have been opened
+(zero false negatives). Masked queries only aggregate active dimensions, which is
+exact marginalization, not zero-filling.
+
+O2 uses the certified tail cutoff: a block with UB < best - 28 / beta contributes
+less than e^-28 and is skipped; the result is exact up to that provable bound.
+"""
+import numpy as np
+
+E28 = 28.0  # exp(-28) ~ 6.9e-13
+
+
+class XPv4Index:
+    def __init__(self, keys, block=256):
+        self.K = np.ascontiguousarray(keys, dtype=np.float64)
+        self.N, self.D = self.K.shape
+        self.B = block
+        self.nb = (self.N + block - 1) // block
+        pad = self.nb * block - self.N
+        Kp = np.vstack([self.K, np.zeros((pad, self.D))]) if pad else self.K
+        self.Kp = Kp.reshape(self.nb, block, self.D)
+        self.mu = self.Kp.mean(axis=1)                                   # [nb, D]
+        self.R = np.linalg.norm(self.Kp - self.mu[:, None, :], axis=2).max(axis=1)  # [nb]
+        self.valid = np.ones((self.nb, block), dtype=bool)
+        if pad:
+            self.valid[-1, block - pad:] = False
+        self.L = self.Kp.min(axis=1)                                     # [nb, D]
+        self.U = self.Kp.max(axis=1)
+
+    def _bounds(self, q, mask):
+        """Per-block upper bound of <q, K_t> restricted to the active dimensions."""
+        qa = q * mask
+        # box: sign-aware extreme, widened outward by one ulp then eta
+        extreme = np.where(qa >= 0, self.U, self.L)                       # [nb, D]
+        ub_box = np.sum(qa * extreme, axis=1)
+        # ball
+        ub_ball = self.mu @ qa + np.linalg.norm(qa) * self.R
+        ub = np.minimum(ub_box, ub_ball)
+        # outward rounding: widen before any comparison. For a negative bound,
+        # scaling toward zero would NARROW it, so add in the magnitude direction
+        # and step one ulp toward +inf: the bound can only grow.
+        ub = np.nextafter(ub + 1e-6 * np.abs(ub), np.inf)
+        return ub
+
+    def o1(self, q, mask=None):
+        mask = np.ones(self.D) if mask is None else mask
+        ub = self._bounds(q, mask)
+        order = np.argsort(-ub)
+        best, best_t = -np.inf, -1
+        opened = 0
+        for b in order:
+            if ub[b] <= best:
+                break
+            opened += 1
+            ks = self.Kp[b]
+            scores = ks @ (q * mask)
+            scores[~self.valid[b]] = -np.inf   # padding is not a key
+            t = int(np.argmax(scores))
+            if scores[t] > best:
+                best, best_t = scores[t], b * self.B + t
+        return best_t, opened / self.nb
+
+    def o2(self, q, beta=1.0, mask=None, values=None, grad=False):
+        """Exact ln Z (and E[V], and dE[V]/dq if grad) up to the e^-28 tail bound.
+
+        The gradient is the kernel-covariance identity dE[V]/dq = beta * Cov(V, <q, K>):
+        one pass gives the expectation and its gradient, no re-query.
+        """
+        mask = np.ones(self.D) if mask is None else mask
+        ub = self._bounds(q, mask)
+        order = np.argsort(-ub)
+        best = ub[order[0]] if len(order) else 0.0
+        terms, vterms, kterms, vkterms, opened = [], [], [], [], 0
+        for b in order:
+            if ub[b] < best - E28 / beta:
+                break
+            opened += 1
+            s = self.Kp[b] @ (q * mask)
+            s[~self.valid[b]] = -np.inf       # padding is not a key
+            w = np.exp(beta * (s - best))
+            terms.append(w)
+            if values is not None:
+                vb = values[b * self.B:(b + 1) * self.B]
+                vterms.append(w @ vb)
+                if grad:
+                    kterms.append(w @ self.Kp[b])
+                    vkterms.append((w * vb) @ self.Kp[b])
+        w = np.concatenate(terms)
+        W = w.sum()
+        lnz = best + np.log(W)
+        # Neff: effective number of keys actually contributing
+        neff = float(W ** 2 / np.sum(w ** 2))
+        out = {"lnZ": float(lnz), "neff": neff, "opened": opened / self.nb}
+        if values is not None:
+            EV = float(np.concatenate(vterms).sum() / W)
+            out["EV"] = EV
+            if grad:
+                EK = np.concatenate(kterms) / W
+                EKV = np.concatenate(vkterms) / W
+                out["grad"] = beta * (EKV - EV * EK)
+        return out
+
+
+def brute(q, K, mask=None, beta=1.0, values=None):
+    s = K @ (q * (np.ones(K.shape[1]) if mask is None else mask))
+    t = int(np.argmax(s))
+    w = np.exp(beta * (s - s.max()))
+    out = {"t": t, "lnZ": float(s.max() + np.log(w.sum()))}
+    if values is not None:
+        out["EV"] = float((w @ values) / w.sum())
+    return out
