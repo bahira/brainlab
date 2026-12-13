@@ -20,6 +20,15 @@ Légende : `DONE` livré et vérifié · `RUN` en cours · `CPU` écrit, bloqué
 - `sft/` : extraction des logs (20 conversations, 203 216 tokens), analyse du corpus, script LoRA.
 - `docs/` : le plan, les top 25/50, le rapport généré, l'état ci-dessus.
 
+## Position par rapport à `bahira/experiments`
+
+Les deux dépôts partagent la philosophie (aucun chiffre non mesuré, verdicts TRUE/FALSE/UNVERIFIABLE, négatifs conservés) et des briques communes (codec BF16, Procrustes, 0.5B), mais ils ne font pas la même chose :
+
+- `experiments` : laboratoire large (compression, indexation d'attention, seeding, finance, imagerie), dashboard public, baselines ZipNN / zstd / lzma.
+- `brainlab` : la chaîne de *décision* autour d'un résultat : gate d'éval certifiée, table de puissance, contrôles (identité, rotation aléatoire, permutation, déterminisme), abliteration et chirurgie de poids, tout résultat passant par un artefact JSON validé.
+
+La fusion n'est pas décidée (elle demanderait l'accord explicite de l'utilisateur, action publique irréversible) ; par défaut on se différencie plutôt que de dupliquer.
+
 ## Résultats négatifs conservés
 
 - `ablate-layer23-null` : édition réelle des poids (2,88 % / 3,29 % de Frobenius) sans effet sur le refus. La couche était choisie par argmax du z-score, qui croît monotone avec la profondeur → toujours la dernière couche. Corrigé (`--layer-range 8-20`).
