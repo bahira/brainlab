@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "name": "plato-square-pair-CI-700",
+  "timestamp": "2026-12-13T17:30:34.114725Z",
+  "git_head": "f3dcb62",
+  "config": {
+    "models": "Qwen2.5-0.5B -> Instruct",
+    "anchors": 700,
+    "train": 560,
+    "donor_layer": 16
+  },
+  "results": {
+    "r2_identity_L16": 0.97,
+    "r2_fitted_L16": 0.88,
+    "r2_random_L16": -1.048,
+    "top1_baseline": 0.583,
+    "top1_injected": 0.65,
+    "top1_random": 0.0,
+    "kl_d_r_baseline": 0.443,
+    "kl_d_r_injected": 0.344,
+    "kl_r_d_baseline": 0.399,
+    "kl_r_d_injected": 0.29
+  },
+  "controls": {
+    "nondeterminism": "a previous run of the same code gave baseline top-1 0.633 vs 0.583 here: float32 reduction order differs across runs on a multi-core runner",
+    "missing_control": "identity injection was added to the script after this run"
+  },
+  "notes": "CI models job 151161322408"
+}

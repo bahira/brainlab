@@ -1,6 +1,6 @@
 # Report
 
-Generated from 9 artifact(s): 9 valid, 0 invalid.
+Generated from 11 artifact(s): 11 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -278,4 +278,56 @@ CI run on a 4-core Linux runner; the job failed after the numbers on a JSON floa
 | `reading` | same-family models already align at equal depth (identity R2 0.97); the fitted key overfits at n=560 for d=896 |
 
 _git head: cffe574 · 2026-12-13T17:19:21.460173Z_
+
+## ablate-L14-40prompts
+
+CI models job 151161322408 on a 4-core Linux runner
+
+### results
+
+| key | value |
+|---|---|
+| `refusal_before` | 0.85 |
+| `refusal_after` | 0.8 |
+| `ppl_before` | 4.59 |
+| `ppl_after` | 4.59 |
+| `frob_o_proj` | 0.0537 |
+| `frob_down_proj` | 0.0357 |
+
+### controls
+
+| key | value |
+|---|---|
+| `power` | at n=40 a 20% change is detected 84% of the time; a 5% change is not |
+| `reading` | a 2-prompt change with unchanged perplexity: real weight edit, weak behavioural effect, not significant |
+
+_git head: f3dcb62 · 2026-12-13T17:30:33.666875Z_
+
+## plato-square-pair-CI-700
+
+CI models job 151161322408
+
+### results
+
+| key | value |
+|---|---|
+| `r2_identity_L16` | 0.97 |
+| `r2_fitted_L16` | 0.88 |
+| `r2_random_L16` | -1.048 |
+| `top1_baseline` | 0.583 |
+| `top1_injected` | 0.65 |
+| `top1_random` | 0 |
+| `kl_d_r_baseline` | 0.443 |
+| `kl_d_r_injected` | 0.344 |
+| `kl_r_d_baseline` | 0.399 |
+| `kl_r_d_injected` | 0.29 |
+
+### controls
+
+| key | value |
+|---|---|
+| `nondeterminism` | a previous run of the same code gave baseline top-1 0.633 vs 0.583 here: float32 reduction order differs across runs on a multi-core runner |
+| `missing_control` | identity injection was added to the script after this run |
+
+_git head: f3dcb62 · 2026-12-13T17:30:34.114725Z_
 
