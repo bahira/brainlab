@@ -21,6 +21,8 @@ en n'ouvrant que les blocs dont la borne supérieure peut encore compter. Deux b
 2. **`tests_xpv4.py`** (job CI `fast`) : exactitude O1/O2 contre la force brute, pleine et masquée, clés négatives, requête et masque nuls.
 3. **`xpv4_retrieval.py`** (job CI `models`) : 1M clés, 64D, 30 requêtes, exactitude contre la force brute, fractions de blocs ouvertes, Neff, et le régime OOD rapporté honnêtement (une requête lointaine ouvre tout : l'élagage est un phénomène « pas d'aiguille », pas une garantie).
 4. **`transfer.procrustes`** : fixation de jauge canonique (`det(W) = +1`) quand la solution polaire est une réflexion. C'est la dégénérescence du noyau déjà constatée dans l'expérience `.xnt × Plato's Key`, et la recette de jauge de `XENO-HEAR-THE-DRUM` / quotient de phase de `XENO-KNOT-B3`.
+5. **`kernel_local.py`** : kernel ridge local sur la frontière top-M *exacte* (`topk` par élagage, vérifié contre un tri force brute). Résultat négatif conservé : sur une spirale, le local perd contre le ridge global (0,25 vs 0,02 à M=128) car les plus proches voisins sont sur les deux bras ; l'argument du local reste qu'à 1M le système global fait 8 To et ne peut pas être formé. La source (`Zero-Epoch Local Kernel Ridge`) plafonnait à 256 candidats, donc son top-K n'était pas exact.
+6. **`o2_bounds`** : encadrement certifié de `ln Z` par histogramme d'octets (exp monotone ⇒ bornes par bin). L'exact est toujours dans l'intervalle, largeur ≈ 0,107 à β=2, sous la borne théorique β·28/255.
 
 ## Backlog classé (non intégré, avec raison)
 

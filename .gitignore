@@ -11,3 +11,4 @@ states_*.npz
 xpv4_retrieval.json
 plato_key_results.json
 xnt_plato_result.json
+kernel_local.json

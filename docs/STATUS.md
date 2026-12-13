@@ -17,7 +17,8 @@ Légende : `DONE` livré et vérifié · `RUN` en cours · `CPU` écrit, bloqué
 - `controls.py` : plancher de bruit, test de permutation, déterminisme.
 - `plato_key_real.py` : fit Procrustes + échelle entre deux modèles, injection d'état, contrôles identité / rotation aléatoire.
 - `ablate.py` : direction par couche, édition `o_proj`/`down_proj` ou steering, éval refus + perplexité, delta de Frobenius affiché.
-- `xpv4_index.py` : index exact par blocs (bornes duales boîte/boule, arrondi extérieur signé, requêtes masquées, queue certifiée e⁻²⁸, Neff), vérifié contre la force brute en CI à 1M de clés.
+- `xpv4_index.py` : index exact par blocs (bornes duales boîte/boule, arrondi extérieur signé, requêtes masquées, queue certifiée e⁻²⁸, Neff, gradient par covariance noyau, encadrement certifié de `ln Z` par histogramme, top-k exact), vérifié contre la force brute en CI à 1M de clés.
+- `kernel_local.py` : kernel ridge local sur la frontière top-M exacte ; négatif conservé (perd contre le ridge global sur une spirale, mais le global est incalculable à 1M).
 - `sft/` : extraction des logs (20 conversations, 203 216 tokens), analyse du corpus, script LoRA.
 - `docs/` : le plan, les top 25/50, le rapport généré, l'état ci-dessus.
 

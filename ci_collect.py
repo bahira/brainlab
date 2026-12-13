@@ -40,6 +40,16 @@ if xnt:
            {"lossy_8bit_contrast": xnt.get("states_lossy_8bit", {})},
            "CI models job")
 
+kl = load("kernel_local.json")
+if kl:
+    r = kl.get("results", {})
+    record("kernel-local-frontier", kl.get("config", {}),
+           {k: v for k, v in r.items() if not isinstance(v, dict)} | {
+               f"{m}_{kk}": vv for m, d in r.items() if isinstance(d, dict) for kk, vv in d.items()},
+           {"reading": "negative result kept: local ridge on the exact frontier loses to the global ridge on a spiral (nearest neighbours lie on both arms), but at 1M the global system is 8 TB and cannot be formed",
+            "topk": "topk is exact (brute-force sort agreement), unlike the 256-candidate cap in the source file"},
+           "CI models job")
+
 abl = load("ablate_ablate.json")
 if abl:
     record("ablate-ci", {"model": "Qwen2.5-0.5B-Instruct", "mode": abl.get("mode"), "layers": abl.get("edited_layers"), "alpha": abl.get("alpha")},

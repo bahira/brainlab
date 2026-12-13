@@ -75,6 +75,29 @@ class XPv4Index:
                 best, best_t = scores[t], int(b * self.B + t)
         return best_t, opened / self.nb
 
+    def topk(self, q, k, mask=None):
+        """Exact top-k indices and scores (same pruning rule as o1, k-th best as threshold)."""
+        mask = np.ones(self.D) if mask is None else mask
+        ub = self._bounds(q, mask)
+        order = np.argsort(-ub)
+        idx, sc = [], []
+        opened = 0
+        for b in order:
+            if len(sc) >= k and ub[b] <= sc[-1]:
+                break
+            opened += 1
+            s = self.Kp[b] @ (q * mask)
+            s[~self.valid[b]] = -np.inf
+            cand = np.where(s > (sc[-1] if len(sc) >= k else -np.inf))[0]
+            for t in cand:
+                pos = np.searchsorted(-np.array(sc), -s[t])
+                idx.insert(pos, b * self.B + int(t))
+                sc.insert(pos, float(s[t]))
+                if len(sc) > k:
+                    idx.pop()
+                    sc.pop()
+        return idx, sc, opened / self.nb
+
     def _max_score(self, q, mask):
         """Exact max score, same pruning as o1: never an upper bound."""
         ub = self._bounds(q, mask)
