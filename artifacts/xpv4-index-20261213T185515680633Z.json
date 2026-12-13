@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "xpv4-index",
+  "timestamp": "2026-12-13T18:55:15.680633Z",
+  "git_head": "3aac70c",
+  "config": {
+    "n": 1000000,
+    "d": 64,
+    "clusters": 8,
+    "queries": 30,
+    "mask_frac": 0.5,
+    "beta": 2.0,
+    "block": 256,
+    "seed": 0
+  },
+  "results": {
+    "ok": true,
+    "build_s": 0.2813568919999625,
+    "o1_agree_full": 30,
+    "lnz_err_full": 2.842170943040401e-14,
+    "o1_open_full": 0.12615817762989506,
+    "o2_open_full": 0.1267042061257572,
+    "neff_full": 2.6538069489420217,
+    "o1_ms_full": 4.9447081999953,
+    "o2_ms_full": 12.116404200010797,
+    "o1_agree_masked": 30,
+    "lnz_err_masked": 1.4210854715202004e-14,
+    "o1_open_masked": 0.1667178568381537,
+    "o2_open_masked": 0.526380001706339,
+    "neff_masked": 4.8367732198878,
+    "grad_fd_rel_err": 1.3794342335060605e-09
+  },
+  "controls": {
+    "ood_opened": 1.0,
+    "reading": "exactness vs brute force is the control; the OOD query opens every block, so pruning is a no-needle phenomenon"
+  },
+  "notes": "CI models job"
+}
