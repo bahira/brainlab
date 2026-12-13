@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "certified-eval-gate",
+  "timestamp": "2026-12-13T13:40:37.507678Z",
+  "git_head": "5f05e81",
+  "config": {
+    "method": "omega-inference certify over per-prompt integer margins",
+    "fallback": "paired bootstrap 2000"
+  },
+  "results": {
+    "clear_A": "A>B",
+    "clear_B": "B>A",
+    "noise": "UNCERTIFIED",
+    "noise_bootstrap": [
+      -0.035,
+      0.19
+    ],
+    "verified_by_rerun": true
+  },
+  "controls": {
+    "control": "pure-noise regime must not be certified",
+    "limit": "certificate is a worst-case box argument, conservative; margins are caller-supplied"
+  },
+  "notes": "gate.py --demo re-run by the auditor on 2-core CPU"
+}
