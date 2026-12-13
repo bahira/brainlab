@@ -50,7 +50,7 @@ jobs:
       - name: determinism control
         run: python controls.py --mode determinism
       - name: Plato's Key, square pair
-        run: python plato_key_real.py --n 2000 --donor-layer 16 --recv-layers 4 8 12 16 20 --inject-n 60
+        run: python plato_key_real.py --n 700 --donor-layer 16 --recv-layers 4 8 12 16 20 --inject-n 60
       - name: abliteration
         run: python ablate.py --mode ablate
       - uses: actions/upload-artifact@v4

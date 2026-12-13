@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+import text_corpus
 
 torch.set_num_threads(2)
 OUT = Path(__file__).resolve().parent
@@ -41,17 +42,7 @@ def r2(A, B, R, s):
     return 1 - ((B - s * (A @ R.T)) ** 2).sum() / (B ** 2).sum()
 
 def corpus(n=300):
-    lines = []
-    for f in list(Path(r"C:\Users\Yuri\AppData\Local\Temp").rglob("README.md"))[:30]:
-        try:
-            for l in f.read_text(encoding="utf-8", errors="ignore").splitlines():
-                l = l.strip()
-                if 40 <= len(l) <= 200 and not l.startswith(("#", "|", "```", "[", ">", "-")):
-                    lines.append(l)
-        except Exception:
-            pass
-    random.seed(0); random.shuffle(lines)
-    return lines[:n]
+    return text_corpus.lines(n)
 
 @torch.no_grad()
 def last_states(model, tok, texts, layer):

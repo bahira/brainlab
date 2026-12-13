@@ -12,23 +12,13 @@ from pathlib import Path
 import numpy as np
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+import text_corpus
 
 torch.set_num_threads(2)
 OUT = Path(__file__).resolve().parent
 
 def corpus(n):
-    files = list(Path(r"C:\Users\Yuri\AppData\Local\Temp").rglob("README.md"))[:40]
-    lines = []
-    for f in files:
-        try:
-            for l in f.read_text(encoding="utf-8", errors="ignore").splitlines():
-                l = l.strip()
-                if 25 <= len(l) <= 160 and not l.startswith(("#", "|", "```", "[", ">", "-")):
-                    lines.append(l)
-        except Exception:
-            pass
-    random.seed(0); random.shuffle(lines)
-    return lines[:n]
+    return text_corpus.lines(n)
 
 @torch.no_grad()
 def states(model, tok, texts, layer, batch=8):
