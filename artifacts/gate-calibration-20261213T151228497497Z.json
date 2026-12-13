@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "name": "gate-calibration",
+  "timestamp": "2026-12-13T15:12:28.497497Z",
+  "git_head": "73476cb",
+  "config": {
+    "families": [
+      "binary",
+      "integer"
+    ],
+    "n": [
+      8,
+      20,
+      50,
+      200
+    ],
+    "effects": {
+      "binary": [
+        0.0,
+        0.15,
+        0.3,
+        0.45
+      ],
+      "integer": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    "trials_per_cell": 200,
+    "boot_resamples": 400,
+    "seed": 0
+  },
+  "results": {
+    "binary": {
+      "8": {
+        "trials": 800,
+        "cert_fires": 537,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.3287,
+        "boot_fires": 226,
+        "boot_precision": 1.0,
+        "boot_fp": 0.0,
+        "boot_coverage": 0.8875
+      },
+      "20": {
+        "trials": 800,
+        "cert_fires": 593,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.2588,
+        "boot_fires": 452,
+        "boot_precision": 1.0,
+        "boot_fp": 0.0,
+        "boot_coverage": 0.9038
+      },
+      "50": {
+        "trials": 800,
+        "cert_fires": 600,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.25,
+        "boot_fires": 590,
+        "boot_precision": 1.0,
+        "boot_fp": 0.0,
+        "boot_coverage": 0.9575
+      },
+      "200": {
+        "trials": 800,
+        "cert_fires": 600,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.25,
+        "boot_fires": 600,
+        "boot_precision": 1.0,
+        "boot_fp": 0.0,
+        "boot_coverage": 0.9537
+      }
+    },
+    "integer": {
+      "8": {
+        "trials": 800,
+        "cert_fires": 482,
+        "cert_coverage": 0.9979,
+        "cert_abstention": 0.3975,
+        "boot_fires": 515,
+        "boot_precision": 0.9806,
+        "boot_fp": 0.05,
+        "boot_coverage": 0.9175
+      },
+      "20": {
+        "trials": 800,
+        "cert_fires": 494,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.3825,
+        "boot_fires": 585,
+        "boot_precision": 0.9829,
+        "boot_fp": 0.05,
+        "boot_coverage": 0.9525
+      },
+      "50": {
+        "trials": 800,
+        "cert_fires": 495,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.3812,
+        "boot_fires": 609,
+        "boot_precision": 0.9836,
+        "boot_fp": 0.05,
+        "boot_coverage": 0.9437
+      },
+      "200": {
+        "trials": 800,
+        "cert_fires": 506,
+        "cert_coverage": 1.0,
+        "cert_abstention": 0.3675,
+        "boot_fires": 614,
+        "boot_precision": 0.9772,
+        "boot_fp": 0.07,
+        "boot_coverage": 0.9425
+      }
+    }
+  },
+  "controls": {
+    "margins": {
+      "binary": 0,
+      "integer": 1
+    },
+    "limit": "bootstrap resamples capped at 400 for speed; gate default is 2000"
+  },
+  "notes": "certificate vs paired bootstrap scored against the known effect; cert_coverage is precision (correct | fires), boot_fp is only over true-null trials"
+}

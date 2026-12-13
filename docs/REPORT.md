@@ -1,6 +1,6 @@
 # Report
 
-Generated from 4 artifact(s): 4 valid, 0 invalid.
+Generated from 5 artifact(s): 5 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -100,4 +100,87 @@ Exact dups by sha256 of normalized text; near-dups greedy over 5-token shingles;
 _none_
 
 _git head: 1650344 · 2026-12-13T14:52:04.249117Z_
+
+## gate-calibration
+
+certificate vs paired bootstrap scored against the known effect; cert_coverage is precision (correct | fires), boot_fp is only over true-null trials
+
+### results
+
+| key | value |
+|---|---|
+| `binary.8.trials` | 800 |
+| `binary.8.cert_fires` | 537 |
+| `binary.8.cert_coverage` | 1 |
+| `binary.8.cert_abstention` | 0.3287 |
+| `binary.8.boot_fires` | 226 |
+| `binary.8.boot_precision` | 1 |
+| `binary.8.boot_fp` | 0 |
+| `binary.8.boot_coverage` | 0.8875 |
+| `binary.20.trials` | 800 |
+| `binary.20.cert_fires` | 593 |
+| `binary.20.cert_coverage` | 1 |
+| `binary.20.cert_abstention` | 0.2588 |
+| `binary.20.boot_fires` | 452 |
+| `binary.20.boot_precision` | 1 |
+| `binary.20.boot_fp` | 0 |
+| `binary.20.boot_coverage` | 0.9038 |
+| `binary.50.trials` | 800 |
+| `binary.50.cert_fires` | 600 |
+| `binary.50.cert_coverage` | 1 |
+| `binary.50.cert_abstention` | 0.25 |
+| `binary.50.boot_fires` | 590 |
+| `binary.50.boot_precision` | 1 |
+| `binary.50.boot_fp` | 0 |
+| `binary.50.boot_coverage` | 0.9575 |
+| `binary.200.trials` | 800 |
+| `binary.200.cert_fires` | 600 |
+| `binary.200.cert_coverage` | 1 |
+| `binary.200.cert_abstention` | 0.25 |
+| `binary.200.boot_fires` | 600 |
+| `binary.200.boot_precision` | 1 |
+| `binary.200.boot_fp` | 0 |
+| `binary.200.boot_coverage` | 0.9537 |
+| `integer.8.trials` | 800 |
+| `integer.8.cert_fires` | 482 |
+| `integer.8.cert_coverage` | 0.9979 |
+| `integer.8.cert_abstention` | 0.3975 |
+| `integer.8.boot_fires` | 515 |
+| `integer.8.boot_precision` | 0.9806 |
+| `integer.8.boot_fp` | 0.05 |
+| `integer.8.boot_coverage` | 0.9175 |
+| `integer.20.trials` | 800 |
+| `integer.20.cert_fires` | 494 |
+| `integer.20.cert_coverage` | 1 |
+| `integer.20.cert_abstention` | 0.3825 |
+| `integer.20.boot_fires` | 585 |
+| `integer.20.boot_precision` | 0.9829 |
+| `integer.20.boot_fp` | 0.05 |
+| `integer.20.boot_coverage` | 0.9525 |
+| `integer.50.trials` | 800 |
+| `integer.50.cert_fires` | 495 |
+| `integer.50.cert_coverage` | 1 |
+| `integer.50.cert_abstention` | 0.3812 |
+| `integer.50.boot_fires` | 609 |
+| `integer.50.boot_precision` | 0.9836 |
+| `integer.50.boot_fp` | 0.05 |
+| `integer.50.boot_coverage` | 0.9437 |
+| `integer.200.trials` | 800 |
+| `integer.200.cert_fires` | 506 |
+| `integer.200.cert_coverage` | 1 |
+| `integer.200.cert_abstention` | 0.3675 |
+| `integer.200.boot_fires` | 614 |
+| `integer.200.boot_precision` | 0.9772 |
+| `integer.200.boot_fp` | 0.07 |
+| `integer.200.boot_coverage` | 0.9425 |
+
+### controls
+
+| key | value |
+|---|---|
+| `margins.binary` | 0 |
+| `margins.integer` | 1 |
+| `limit` | bootstrap resamples capped at 400 for speed; gate default is 2000 |
+
+_git head: 73476cb · 2026-12-13T15:12:28.497497Z_
 
