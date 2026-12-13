@@ -129,7 +129,8 @@ def main():
         Q, _ = np.linalg.qr(rng.standard_normal((A.shape[1], A.shape[1])))
         ctrl = r2(A[ntr:], B[ntr:], Q, s)
         print(f"L{L:>2}: R2 identity {base:6.3f}  fitted {fit:6.3f}  random {ctrl:6.3f}  s={s:.3f}", flush=True)
-        results.append({"recv_layer": L, "r2_identity": base, "r2_fit": fit, "r2_random": ctrl, "scale": s})
+        results.append({"recv_layer": L, "r2_identity": float(base), "r2_fit": float(fit),
+                        "r2_random": float(ctrl), "scale": float(s)})
 
     best = max(results, key=lambda r: r["r2_fit"])
     L = best["recv_layer"]

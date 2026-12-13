@@ -3,3 +3,8 @@ __pycache__/
 model-*/
 lora-adapter/
 sft/dataset.jsonl
+*.log
+ctrl_*.txt
+plato_out.txt
+plato_err.txt
+states_*.npz
