@@ -1,6 +1,6 @@
 # Report
 
-Generated from 14 artifact(s): 14 valid, 0 invalid.
+Generated from 17 artifact(s): 17 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -422,4 +422,98 @@ CI models job
 | `separation_max` | 3.4 |
 
 _git head: 4e611fe · 2026-12-13T17:55:25.982807Z_
+
+## plato-square-pair
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `donor_layer` | 16 |
+| `recv_layer` | 16 |
+| `n_test` | 60 |
+| `top1_baseline` | 0.6667 |
+| `top1_injected` | 0.7167 |
+| `top1_identity` | 0.7667 |
+| `top1_random` | 0 |
+| `kl_d_r_baseline` | 0.411 |
+| `kl_d_r_injected` | 0.3123 |
+| `kl_d_r_identity` | 0.2327 |
+| `kl_d_r_random` | 10.82 |
+| `kl_r_d_baseline` | 0.3394 |
+| `kl_r_d_injected` | 0.2617 |
+| `kl_r_d_identity` | 0.1837 |
+| `kl_r_d_random` | 10.81 |
+| `r2_identity_best` | 0.9673 |
+| `r2_fitted_best` | 0.8771 |
+| `r2_random_best` | -1.044 |
+
+### controls
+
+| key | value |
+|---|---|
+| `layers` | [4, 8, 12, 16, 20] |
+
+_git head: 487c999 · 2026-12-13T18:08:36.127355Z_
+
+## xnt-plato
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `shape` | [150, 896] |
+| `raw_bytes` | 2.688e+05 |
+| `packed_bytes` | 1.812e+05 |
+| `ratio` | 0.6741 |
+| `roundtrip_bit_exact` | True |
+| `transform_rel_error` | 0 |
+| `ds_rel` | 0 |
+| `note` | matrix dW_frobenius is not reported: it is null-space ambiguous here |
+| `weights_shape` | [896, 896] |
+| `weights_raw_bytes` | 1.606e+06 |
+| `weights_packed_bytes` | 1.098e+06 |
+| `weights_ratio` | 0.6839 |
+| `weights_weight_bit_exact_vs_bf16` | True |
+| `weights_layer_output_max_abs_diff` | 0 |
+| `weights_layer_output_rel` | 0 |
+| `key_raw_bytes` | 1.606e+06 |
+| `key_packed_bytes` | 1.064e+06 |
+| `key_ratio` | 0.6626 |
+| `key_bf16_rel_error` | 0.001663 |
+
+### controls
+
+| key | value |
+|---|---|
+| `lossy_8bit_contrast.transform_rel_error` | 0.01259 |
+| `lossy_8bit_contrast.ds_rel` | 8.882e-16 |
+| `lossy_8bit_contrast.note` | matrix dW_frobenius is not reported: it is null-space ambiguous here |
+
+_git head: 487c999 · 2026-12-13T18:08:36.129215Z_
+
+## ablate-ci
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `refusal_before` | 0.85 |
+| `refusal_after` | 0.8 |
+| `ppl_before` | 4.196 |
+| `ppl_after` | 4.198 |
+
+### controls
+
+| key | value |
+|---|---|
+| `separation_max` | 3.4 |
+
+_git head: 487c999 · 2026-12-13T18:08:36.130820Z_
 
