@@ -82,6 +82,8 @@ class XPv4Index:
         one pass gives the expectation and its gradient, no re-query.
         """
         mask = np.ones(self.D) if mask is None else mask
+        if values is not None and len(values) < self.nb * self.B:
+            values = np.concatenate([values, np.zeros(self.nb * self.B - len(values))])
         ub = self._bounds(q, mask)
         order = np.argsort(-ub)
         best = ub[order[0]] if len(order) else 0.0
@@ -107,11 +109,11 @@ class XPv4Index:
         neff = float(W ** 2 / np.sum(w ** 2))
         out = {"lnZ": float(lnz), "neff": neff, "opened": opened / self.nb}
         if values is not None:
-            EV = float(np.concatenate(vterms).sum() / W)
+            EV = float(sum(vterms) / W)
             out["EV"] = EV
             if grad:
-                EK = np.concatenate(kterms) / W
-                EKV = np.concatenate(vkterms) / W
+                EK = np.sum(kterms, axis=0) / W
+                EKV = np.sum(vkterms, axis=0) / W
                 out["grad"] = beta * (EKV - EV * EK)
         return out
 
