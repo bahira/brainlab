@@ -1,6 +1,6 @@
 # Report
 
-Generated from 21 artifact(s): 21 valid, 0 invalid.
+Generated from 26 artifact(s): 26 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -643,4 +643,161 @@ CI models job
 | `reading` | exactness vs brute force is the control; the OOD query opens every block, so pruning is a no-needle phenomenon |
 
 _git head: 3aac70c · 2026-12-13T18:55:15.680633Z_
+
+## plato-square-pair
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `donor_layer` | 16 |
+| `recv_layer` | 16 |
+| `n_test` | 60 |
+| `top1_baseline` | 0.7167 |
+| `top1_injected` | 0.6833 |
+| `top1_identity` | 0.7333 |
+| `top1_random` | 0 |
+| `kl_d_r_baseline` | 0.3023 |
+| `kl_d_r_injected` | 0.2685 |
+| `kl_d_r_identity` | 0.2 |
+| `kl_d_r_random` | 10.32 |
+| `kl_r_d_baseline` | 0.2517 |
+| `kl_r_d_injected` | 0.2099 |
+| `kl_r_d_identity` | 0.1473 |
+| `kl_r_d_random` | 10.64 |
+| `r2_identity_best` | 0.9683 |
+| `r2_fitted_best` | 0.8873 |
+| `r2_random_best` | -1.055 |
+
+### controls
+
+| key | value |
+|---|---|
+| `layers` | [4, 8, 12, 16, 20] |
+
+_git head: 06bc531 · 2026-12-13T19:05:00.312841Z_
+
+## xnt-plato
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `shape` | [150, 896] |
+| `raw_bytes` | 2.688e+05 |
+| `packed_bytes` | 1.813e+05 |
+| `ratio` | 0.6744 |
+| `roundtrip_bit_exact` | True |
+| `transform_rel_error` | 0 |
+| `ds_rel` | 0 |
+| `note` | matrix dW_frobenius is not reported: it is null-space ambiguous here |
+| `weights_shape` | [896, 896] |
+| `weights_raw_bytes` | 1.606e+06 |
+| `weights_packed_bytes` | 1.098e+06 |
+| `weights_ratio` | 0.6839 |
+| `weights_weight_bit_exact_vs_bf16` | True |
+| `weights_layer_output_max_abs_diff` | 0 |
+| `weights_layer_output_rel` | 0 |
+| `key_raw_bytes` | 1.606e+06 |
+| `key_packed_bytes` | 1.064e+06 |
+| `key_ratio` | 0.6627 |
+| `key_bf16_rel_error` | 0.001663 |
+
+### controls
+
+| key | value |
+|---|---|
+| `lossy_8bit_contrast.transform_rel_error` | 0.0126 |
+| `lossy_8bit_contrast.ds_rel` | 6.661e-16 |
+| `lossy_8bit_contrast.note` | matrix dW_frobenius is not reported: it is null-space ambiguous here |
+
+_git head: 06bc531 · 2026-12-13T19:05:00.314487Z_
+
+## kernel-local-frontier
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `global_ridge_mse` | 0.02168 |
+| `mean_baseline_mse` | 0.25 |
+| `topk_exact_check` | 0 |
+| `m32_local_ridge_mse` | 0.2917 |
+| `m32_nadaraya_watson_mse` | 0.3447 |
+| `m32_mean_opened` | 0.9988 |
+| `m64_local_ridge_mse` | 0.2794 |
+| `m64_nadaraya_watson_mse` | 0.3404 |
+| `m64_mean_opened` | 1 |
+| `m128_local_ridge_mse` | 0.2516 |
+| `m128_nadaraya_watson_mse` | 0.3512 |
+| `m128_mean_opened` | 1 |
+
+### controls
+
+| key | value |
+|---|---|
+| `reading` | negative result kept: local ridge on the exact frontier loses to the global ridge on a spiral (nearest neighbours lie on both arms), but at 1M the global system is 8 TB and cannot be formed |
+| `topk` | topk is exact (brute-force sort agreement), unlike the 256-candidate cap in the source file |
+
+_git head: 06bc531 · 2026-12-13T19:05:00.315836Z_
+
+## ablate-ci
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `refusal_before` | 0.85 |
+| `refusal_after` | 0.8 |
+| `ppl_before` | 4.865 |
+| `ppl_after` | 4.866 |
+
+### controls
+
+| key | value |
+|---|---|
+| `separation_max` | 3.4 |
+
+_git head: 06bc531 · 2026-12-13T19:05:00.316947Z_
+
+## xpv4-index
+
+CI models job
+
+### results
+
+| key | value |
+|---|---|
+| `ok` | True |
+| `build_s` | 0.6801 |
+| `o1_agree_full` | 30 |
+| `lnz_err_full` | 2.842e-14 |
+| `o1_open_full` | 0.1262 |
+| `o2_open_full` | 0.1267 |
+| `neff_full` | 2.654 |
+| `o1_ms_full` | 8.952 |
+| `o2_ms_full` | 21.7 |
+| `o1_agree_masked` | 30 |
+| `lnz_err_masked` | 1.421e-14 |
+| `o1_open_masked` | 0.1667 |
+| `o2_open_masked` | 0.5264 |
+| `neff_masked` | 4.837 |
+| `grad_fd_rel_err` | 1.379e-09 |
+
+### controls
+
+| key | value |
+|---|---|
+| `ood_opened` | 1 |
+| `reading` | exactness vs brute force is the control; the OOD query opens every block, so pruning is a no-needle phenomenon |
+
+_git head: 06bc531 · 2026-12-13T19:05:00.318025Z_
 

@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "kernel-local-frontier",
+  "timestamp": "2026-12-13T19:05:00.315836Z",
+  "git_head": "06bc531",
+  "config": {
+    "n": 3000,
+    "n_test": 200,
+    "m": 32,
+    "m_list": "32,64,128",
+    "gamma": 0.5,
+    "lam": 0.01,
+    "seed": 0
+  },
+  "results": {
+    "global_ridge_mse": 0.02167791797693859,
+    "mean_baseline_mse": 0.2500027777777778,
+    "topk_exact_check": 0.0,
+    "m32_local_ridge_mse": 0.29165981508241023,
+    "m32_nadaraya_watson_mse": 0.34474278100211747,
+    "m32_mean_opened": 0.99875,
+    "m64_local_ridge_mse": 0.27936902341087483,
+    "m64_nadaraya_watson_mse": 0.3404249753994955,
+    "m64_mean_opened": 1.0,
+    "m128_local_ridge_mse": 0.25162992002373696,
+    "m128_nadaraya_watson_mse": 0.35123805964436305,
+    "m128_mean_opened": 1.0
+  },
+  "controls": {
+    "reading": "negative result kept: local ridge on the exact frontier loses to the global ridge on a spiral (nearest neighbours lie on both arms), but at 1M the global system is 8 TB and cannot be formed",
+    "topk": "topk is exact (brute-force sort agreement), unlike the 256-candidate cap in the source file"
+  },
+  "notes": "CI models job"
+}
