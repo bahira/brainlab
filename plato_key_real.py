@@ -1,0 +1,139 @@
+"""Plato's Key, tested for real: fit an orthogonal rotation + scale between the
+hidden states of two models on paired text, inject the mapped donor state into
+the receiver, and measure whether the receiver's next-token distribution moves
+toward the donor's. Controls: identity, random orthogonal rotation.
+
+Corpus: English lines from local repo READMEs (no download needed).
+Donor = Qwen2.5-0.5B, Receiver = Qwen2.5-0.5B-Instruct (same tokenizer, same width,
+so an orthogonal map is exactly what Plato's Key is).
+"""
+import argparse, json, random, time
+from pathlib import Path
+import numpy as np
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+torch.set_num_threads(2)
+OUT = Path(__file__).resolve().parent
+
+def corpus(n):
+    files = list(Path(r"C:\Users\Yuri\AppData\Local\Temp").rglob("README.md"))[:40]
+    lines = []
+    for f in files:
+        try:
+            for l in f.read_text(encoding="utf-8", errors="ignore").splitlines():
+                l = l.strip()
+                if 25 <= len(l) <= 160 and not l.startswith(("#", "|", "```", "[", ">", "-")):
+                    lines.append(l)
+        except Exception:
+            pass
+    random.seed(0); random.shuffle(lines)
+    return lines[:n]
+
+@torch.no_grad()
+def states(model, tok, texts, layer, batch=8):
+    hs = []
+    for i in range(0, len(texts), batch):
+        enc = tok(texts[i:i + batch], return_tensors="pt", padding=True, truncation=True, max_length=48)
+        out = model(**enc, output_hidden_states=True)
+        h = out.hidden_states[layer]
+        last = enc["attention_mask"].sum(1) - 1
+        hs.append(h[torch.arange(h.shape[0]), last].float())
+    return torch.cat(hs).numpy()
+
+@torch.no_grad()
+def logits_at(model, tok, texts, inject=None, layer=None, batch=8):
+    """inject: (R, s, donor_states) applied to the last-token state at `layer`."""
+    res = []
+    for i in range(0, len(texts), batch):
+        chunk = texts[i:i + batch]
+        enc = tok(chunk, return_tensors="pt", padding=True, truncation=True, max_length=48)
+        handle = None
+        if inject is not None:
+            R, s, D = inject
+            d = torch.tensor(D[i:i + batch], dtype=torch.float32)
+            def hook(mod, inp, out):
+                h = out[0] if isinstance(out, tuple) else out
+                last = enc["attention_mask"].sum(1) - 1
+                m = torch.tensor(R, dtype=torch.float32) @ d.T
+                h[torch.arange(h.shape[0]), last] = (s * m).T
+                return out
+            handle = model.model.layers[layer - 1].register_forward_hook(hook)
+        out = model(**enc)
+        if handle: handle.remove()
+        last = enc["attention_mask"].sum(1) - 1
+        res.append(out.logits[torch.arange(out.logits.shape[0]), last].float())
+    return torch.cat(res).numpy()
+
+def procrustes(A, B):
+    """b ~ s R a. R = V U^T from M = B A^T = U S V^T; s = trace(S)/||A||_F^2."""
+    M = B.T @ A
+    U, S, Vt = np.linalg.svd(M)
+    R = Vt.T @ U.T
+    s = S.sum() / (A ** 2).sum()
+    return R, float(s)
+
+def r2(A, B, R, s):
+    P = s * (A @ R.T)
+    return 1 - ((B - P) ** 2).sum() / (B ** 2).sum()
+
+def agreement(logits_a, logits_b):
+    return float((logits_a.argmax(1) == logits_b.argmax(1)).mean())
+
+def kl(p_logits, q_logits):
+    p = torch.softmax(torch.tensor(p_logits), 1); q = torch.softmax(torch.tensor(q_logits), 1)
+    return float((p * (p.log() - q.log())).sum(1).mean())
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=500)
+    ap.add_argument("--donor-layer", type=int, default=16)
+    ap.add_argument("--recv-layers", type=int, nargs="+", default=[8, 12, 16, 20])
+    ap.add_argument("--inject-n", type=int, default=60)
+    ap.add_argument("--seed", type=int, default=0)
+    a = ap.parse_args()
+    random.seed(a.seed); torch.manual_seed(a.seed)
+
+    donor = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B", dtype=torch.float32).eval()
+    recv = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct", dtype=torch.float32).eval()
+    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+    tok.pad_token = tok.pad_token or tok.eos_token
+    texts = corpus(a.n)
+    print(f"{len(texts)} anchors", flush=True)
+
+    t0 = time.time()
+    A = states(donor, tok, texts, a.donor_layer)
+    print(f"donor states {A.shape} in {time.time()-t0:.0f}s", flush=True)
+    ntr = int(len(texts) * 0.8)
+    results = []
+    for L in a.recv_layers:
+        B = states(recv, tok, texts, L)
+        R, s = procrustes(A[:ntr], B[:ntr])
+        base = r2(A[ntr:], B[ntr:], np.eye(A.shape[1]), 1.0)
+        fit = r2(A[ntr:], B[ntr:], R, s)
+        rng = np.random.default_rng(a.seed)
+        Q, _ = np.linalg.qr(rng.standard_normal(A.shape))
+        ctrl = r2(A[ntr:], B[ntr:], Q, s)
+        print(f"L{L:>2}: R2 identity {base:6.3f}  fitted {fit:6.3f}  random {ctrl:6.3f}  s={s:.3f}", flush=True)
+        results.append({"recv_layer": L, "r2_identity": base, "r2_fit": fit, "r2_random": ctrl, "scale": s})
+
+    best = max(results, key=lambda r: r["r2_fit"])
+    L = best["recv_layer"]
+    B = states(recv, tok, texts, L)
+    R, s = procrustes(A[:ntr], B[:ntr])
+    test = texts[ntr:ntr + a.inject_n]
+    A_t = states(donor, tok, test, a.donor_layer)
+    Dlog = logits_at(donor, tok, test)
+    Rlog = logits_at(recv, tok, test)
+    Ilog = logits_at(recv, tok, test, inject=(R, s, A_t), layer=L)
+    rng = np.random.default_rng(a.seed)
+    Q, _ = np.linalg.qr(rng.standard_normal(A.shape))
+    Clog = logits_at(recv, tok, test, inject=(Q, s, A_t), layer=L)
+    print(f"\nbest pair: donor L{a.donor_layer} -> receiver L{L}, {len(test)} sentences", flush=True)
+    print(f"top-1 agreement with donor: baseline {agreement(Rlog, Dlog):.3f}  injected {agreement(Ilog, Dlog):.3f}  random-R {agreement(Clog, Dlog):.3f}")
+    print(f"KL(donor || receiver):      baseline {kl(Dlog, Rlog):.3f}  injected {kl(Dlog, Ilog):.3f}  random-R {kl(Dlog, Clog):.3f}")
+    print(f"KL(receiver || donor):      baseline {kl(Rlog, Dlog):.3f}  injected {kl(Ilog, Dlog):.3f}  random-R {kl(Clog, Dlog):.3f}")
+    (OUT / "plato_key_results.json").write_text(json.dumps({"layers": results, "best": best}, indent=1))
+
+if __name__ == "__main__":
+    main()

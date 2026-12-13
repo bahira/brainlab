@@ -1,0 +1,8 @@
+sessions on disk        : 30
+sessions kept           : 20  (dropped without assistant answer: 10, duplicate: 0)
+conversations written   : 20
+messages kept           : 454
+characters kept         : 785,148
+tokens (Qwen tokenizer) : 203,216
+avg tokens / session    : 10,160
+part types              : step-start=2675, step-finish=2659, tool=2543, reasoning=1134, text=1039, patch=262, compaction=28, file=19

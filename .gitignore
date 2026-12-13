@@ -1,0 +1,5 @@
+*.exe
+__pycache__/
+model-*/
+lora-adapter/
+sft/dataset.jsonl
