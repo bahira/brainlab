@@ -98,11 +98,11 @@ def mode_permutation(a):
         perm_res.append(r2(A[n:][:, perm], B[n:], Rp, sp))
     res = {
         "layer": a.layer, "n": len(texts),
-        "r2_identity": r2(A[n:], B[n:], np.eye(A.shape[1]), 1.0),
-        "r2_fitted": r2(A[n:], B[n:], R, s),
+        "r2_identity": float(r2(A[n:], B[n:], np.eye(A.shape[1]), 1.0)),
+        "r2_fitted": float(r2(A[n:], B[n:], R, s)),
         "r2_permuted_mean": float(np.mean(perm_res)),
-        "r2_permuted_all": [round(x, 4) for x in perm_res],
-        "scale": s,
+        "r2_permuted_all": [round(float(x), 4) for x in perm_res],
+        "scale": float(s),
     }
     print(json.dumps(res, indent=1))
 
