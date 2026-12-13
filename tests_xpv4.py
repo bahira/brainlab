@@ -56,6 +56,16 @@ def main():
     check("masked o1 exact", agree == 20, f"{agree}/20")
     check("masked o2 exact", max_err < 1e-9, f"max_err={max_err:.2e}")
 
+    # certified histogram bounds: the exact lnZ must lie inside [lo, hi], width small
+    for _ in range(10):
+        q = rng.standard_normal(32)
+        b = idx.o2_bounds(q, beta=2.0)
+        e = brute(q, K, beta=2.0)["lnZ"]
+        check("hist bounds", b["lnZ_lo"] <= e + 1e-12 and e <= b["lnZ_hi"] + 1e-12,
+              f"lo={b['lnZ_lo']:.4f} exact={e:.4f} hi={b['lnZ_hi']:.4f}")
+        check("hist width bounded", b["lnZ_hi"] - b["lnZ_lo"] <= 2.0 * 28.0 / 255.0,
+              f"width={b['lnZ_hi'] - b['lnZ_lo']:.2e} (theoretical max beta*28/(bins-1))")
+
     # adversarial: negative keys, zero query, zero mask
     Kn = -np.abs(rng.standard_normal((3000, 16))) - 0.1
     idn = XPv4Index(Kn, block=128)

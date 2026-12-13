@@ -88,6 +88,40 @@ class XPv4Index:
             best = max(best, float(s.max()))
         return best
 
+    def o2_bounds(self, q, beta=1.0, mask=None, bins=256):
+        """Certified interval [lnZ_lo, lnZ_hi] via a byte histogram per block.
+
+        exp is monotone, so a bin [a, b) contributes count*exp(a) <= sum <= count*exp(b).
+        The histogram turns 16k exp() calls into <= bins multiplications; the price is
+        a proven width, never a silent error.
+        """
+        mask = np.ones(self.D) if mask is None else mask
+        m = self._max_score(q, mask)
+        ub = self._bounds(q, mask)
+        order = np.argsort(-ub)
+        lo_w = np.zeros(bins)
+        hi_w = np.zeros(bins)
+        opened = 0
+        for b in order:
+            if ub[b] < m - E28 / beta:
+                break
+            opened += 1
+            s = self.Kp[b] @ (q * mask)
+            s[~self.valid[b]] = -np.inf
+            s = s[beta * (s - m) > -28]          # tail is below the certified cutoff
+            if not len(s):
+                continue
+            a, z = s.min(), s.max()
+            width = (z - a) / (bins - 1) if z > a else 1e-12
+            idx = np.clip(((s - a) / width).astype(int), 0, bins - 1)
+            cnt = np.bincount(idx, minlength=bins)
+            edges = a + np.arange(bins) * width
+            lo_w += cnt * np.exp(beta * (edges - m))
+            hi_w += cnt * np.exp(beta * (edges + width - m))
+        return {"lnZ_lo": float(beta * m + np.log(lo_w.sum())),
+                "lnZ_hi": float(beta * m + np.log(hi_w.sum())),
+                "opened": opened / self.nb}
+
     def o2(self, q, beta=1.0, mask=None, values=None, grad=False):
         """Exact ln Z (and E[V], and dE[V]/dq if grad) up to the e^-28 tail bound.
 
