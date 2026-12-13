@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "plato-square-pair",
+  "timestamp": "2026-12-13T17:19:21.460173Z",
+  "git_head": "cffe574",
+  "config": {
+    "models": "Qwen2.5-0.5B -> Qwen2.5-0.5B-Instruct",
+    "anchors": 700,
+    "train": 560,
+    "donor_layer": 16,
+    "recv_layers": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ]
+  },
+  "results": {
+    "r2_identity_L16": 0.97,
+    "r2_fitted_L16": 0.884,
+    "r2_random_L16": -1.055,
+    "scale_L16": 0.935,
+    "top1_baseline": 0.633,
+    "top1_injected": 0.7,
+    "top1_random": 0.0,
+    "kl_d_r_baseline": 0.397,
+    "kl_d_r_injected": 0.319,
+    "kl_r_d_baseline": 0.346,
+    "kl_r_d_injected": 0.253
+  },
+  "controls": {
+    "missing_control": "identity injection (donor state unchanged) was not measured in this run; added to the script",
+    "reading": "same-family models already align at equal depth (identity R2 0.97); the fitted key overfits at n=560 for d=896"
+  },
+  "notes": "CI run on a 4-core Linux runner; the job failed after the numbers on a JSON float32 bug, now fixed"
+}

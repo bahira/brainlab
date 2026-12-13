@@ -144,11 +144,21 @@ def main():
     rng = np.random.default_rng(a.seed)
     Q, _ = np.linalg.qr(rng.standard_normal((A.shape[1], A.shape[1])))
     Clog = logits_at(recv, tok, test, inject=(Q, s, A_t), layer=L)
+    # identity injection is the control that matters: at equal depth the two models already align,
+    # so a fitted key must beat "inject the donor state unchanged" to be worth anything.
+    Idlog = logits_at(recv, tok, test, inject=(np.eye(A.shape[1]), 1.0, A_t), layer=L)
     print(f"\nbest pair: donor L{a.donor_layer} -> receiver L{L}, {len(test)} sentences", flush=True)
-    print(f"top-1 agreement with donor: baseline {agreement(Rlog, Dlog):.3f}  injected {agreement(Ilog, Dlog):.3f}  random-R {agreement(Clog, Dlog):.3f}")
-    print(f"KL(donor || receiver):      baseline {kl(Dlog, Rlog):.3f}  injected {kl(Dlog, Ilog):.3f}  random-R {kl(Dlog, Clog):.3f}")
-    print(f"KL(receiver || donor):      baseline {kl(Rlog, Dlog):.3f}  injected {kl(Ilog, Dlog):.3f}  random-R {kl(Clog, Dlog):.3f}")
-    (OUT / "plato_key_results.json").write_text(json.dumps({"layers": results, "best": best}, indent=1))
+    print(f"top-1 agreement with donor: baseline {agreement(Rlog, Dlog):.3f}  injected {agreement(Ilog, Dlog):.3f}  identity {agreement(Idlog, Dlog):.3f}  random-R {agreement(Clog, Dlog):.3f}")
+    print(f"KL(donor || receiver):      baseline {kl(Dlog, Rlog):.3f}  injected {kl(Dlog, Ilog):.3f}  identity {kl(Dlog, Idlog):.3f}  random-R {kl(Dlog, Clog):.3f}")
+    print(f"KL(receiver || donor):      baseline {kl(Rlog, Dlog):.3f}  injected {kl(Ilog, Dlog):.3f}  identity {kl(Idlog, Dlog):.3f}  random-R {kl(Clog, Dlog):.3f}")
+    summary = {"donor_layer": a.donor_layer, "recv_layer": int(L), "n_test": len(test),
+               "top1_baseline": float(agreement(Rlog, Dlog)), "top1_injected": float(agreement(Ilog, Dlog)),
+               "top1_identity": float(agreement(Idlog, Dlog)), "top1_random": float(agreement(Clog, Dlog)),
+               "kl_d_r_baseline": float(kl(Dlog, Rlog)), "kl_d_r_injected": float(kl(Dlog, Ilog)),
+               "kl_d_r_identity": float(kl(Dlog, Idlog)), "kl_d_r_random": float(kl(Dlog, Clog)),
+               "kl_r_d_baseline": float(kl(Rlog, Dlog)), "kl_r_d_injected": float(kl(Ilog, Dlog)),
+               "kl_r_d_identity": float(kl(Idlog, Dlog)), "kl_r_d_random": float(kl(Clog, Dlog))}
+    (OUT / "plato_key_results.json").write_text(json.dumps({"layers": results, "best": best, "injection": summary}, indent=1))
 
 if __name__ == "__main__":
     main()

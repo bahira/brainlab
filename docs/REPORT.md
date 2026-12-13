@@ -1,6 +1,6 @@
 # Report
 
-Generated from 8 artifact(s): 8 valid, 0 invalid.
+Generated from 9 artifact(s): 9 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -249,4 +249,33 @@ controls.py --mode noise
 | `reading` | greedy decoding is seed-independent: the noise floor is zero here; sampling or multi-thread reduction order is where noise would appear |
 
 _git head: 7777a94 · 2026-12-13T17:10:00.462803Z_
+
+## plato-square-pair
+
+CI run on a 4-core Linux runner; the job failed after the numbers on a JSON float32 bug, now fixed
+
+### results
+
+| key | value |
+|---|---|
+| `r2_identity_L16` | 0.97 |
+| `r2_fitted_L16` | 0.884 |
+| `r2_random_L16` | -1.055 |
+| `scale_L16` | 0.935 |
+| `top1_baseline` | 0.633 |
+| `top1_injected` | 0.7 |
+| `top1_random` | 0 |
+| `kl_d_r_baseline` | 0.397 |
+| `kl_d_r_injected` | 0.319 |
+| `kl_r_d_baseline` | 0.346 |
+| `kl_r_d_injected` | 0.253 |
+
+### controls
+
+| key | value |
+|---|---|
+| `missing_control` | identity injection (donor state unchanged) was not measured in this run; added to the script |
+| `reading` | same-family models already align at equal depth (identity R2 0.97); the fitted key overfits at n=560 for d=896 |
+
+_git head: cffe574 · 2026-12-13T17:19:21.460173Z_
 
