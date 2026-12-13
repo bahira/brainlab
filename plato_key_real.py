@@ -44,9 +44,11 @@ def states(model, tok, texts, layer, batch=8):
 @torch.no_grad()
 def states_multi(model, tok, texts, layers, batch=8, cache=None):
     """One forward per text for ALL requested layers (hidden_states is already computed in full)."""
+    import hashlib
+    dig = hashlib.sha256("\n".join(texts).encode()).hexdigest()[:16]
     if cache and Path(cache).exists():
         z = np.load(cache)
-        if all(f"L{L}" in z for L in layers) and z["n"] == len(texts):
+        if all(f"L{L}" in z for L in layers) and int(z["n"]) == len(texts) and str(z["digest"]) == dig:
             return {L: z[f"L{L}"] for L in layers}
     got = {L: [] for L in layers}
     for i in range(0, len(texts), batch):
@@ -58,7 +60,7 @@ def states_multi(model, tok, texts, layers, batch=8, cache=None):
             got[L].append(h[torch.arange(h.shape[0]), last].float())
     res = {L: torch.cat(v).numpy() for L, v in got.items()}
     if cache:
-        np.savez(cache, n=len(texts), **{f"L{L}": v for L, v in res.items()})
+        np.savez(cache, n=len(texts), digest=dig, **{f"L{L}": v for L, v in res.items()})
     return res
 
 @torch.no_grad()
@@ -122,7 +124,7 @@ def main():
     print(f"{len(texts)} anchors", flush=True)
 
     t0 = time.time()
-    A = states(donor, tok, texts, a.donor_layer)
+    A = states_multi(donor, tok, texts, [a.donor_layer], cache=OUT / f"states_donor_n{len(texts)}_L{a.donor_layer}.npz")[a.donor_layer]
     print(f"donor states {A.shape} in {time.time()-t0:.0f}s", flush=True)
     ntr = len(texts) * 4 // 5
     results = []
@@ -144,7 +146,7 @@ def main():
     B = Bs[L]
     R, s = procrustes(A[:ntr], B[:ntr])
     test = texts[ntr:ntr + a.inject_n]
-    A_t = states(donor, tok, test, a.donor_layer)
+    A_t = states_multi(donor, tok, test, [a.donor_layer], cache=OUT / f"states_donor_test{len(test)}_L{a.donor_layer}.npz")[a.donor_layer]
     Dlog = logits_at(donor, tok, test)
     Rlog = logits_at(recv, tok, test)
     Ilog = logits_at(recv, tok, test, inject=(R, s, A_t), layer=L)
