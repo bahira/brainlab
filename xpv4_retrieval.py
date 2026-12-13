@@ -30,6 +30,8 @@ def main():
     centers = rng.standard_normal((args.clusters, args.d))
     lab = rng.integers(0, args.clusters, args.n)
     K = centers[lab] + 0.5 * rng.standard_normal((args.n, args.d))
+    order = np.argsort(lab)          # a real index builder groups similar keys
+    K = K[order]
     V = rng.standard_normal(args.n)
 
     t0 = time.perf_counter()
@@ -83,11 +85,11 @@ def main():
         "masked": {k: (float(np.mean(v)) if isinstance(v, list) else v) for k, v in res["masked"].items()},
         "ood_opened": far_frac,
         "checks": {
-            "o1_exact_full": res["full"]["o1_agree"] == args.queries,
-            "o1_exact_masked": res["masked"]["o1_agree"] == args.queries,
-            "lnz_exact_full": res["full"]["lnz_err"] < 1e-8,
-            "lnz_exact_masked": res["masked"]["lnz_err"] < 1e-8,
-            "grad_exact": gerr < 1e-6,
+            "o1_exact_full": bool(res["full"]["o1_agree"] == args.queries),
+            "o1_exact_masked": bool(res["masked"]["o1_agree"] == args.queries),
+            "lnz_exact_full": bool(res["full"]["lnz_err"] < 1e-8),
+            "lnz_exact_masked": bool(res["masked"]["lnz_err"] < 1e-8),
+            "grad_exact": bool(gerr < 1e-6),
         },
     }
     summary["ok"] = all(summary["checks"].values())

@@ -72,7 +72,7 @@ class XPv4Index:
             scores[~self.valid[b]] = -np.inf   # padding is not a key
             t = int(np.argmax(scores))
             if scores[t] > best:
-                best, best_t = scores[t], b * self.B + t
+                best, best_t = scores[t], int(b * self.B + t)
         return best_t, opened / self.nb
 
     def _max_score(self, q, mask):
