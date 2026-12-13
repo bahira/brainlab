@@ -20,9 +20,18 @@ from transfer import procrustes
 HERE = Path(__file__).resolve().parent
 
 
-def key_delta(W0, s0, W1, s1):
-    return {"dW_frobenius": float(np.linalg.norm(W0 - W1) / np.linalg.norm(W0)),
-            "ds_rel": float(abs(s0 - s1) / s0)}
+def key_delta(X, W0, s0, W1, s1):
+    """Compare what the keys DO, not the matrices.
+
+    procrustes on rank-deficient anchors is non-unique in the null space, so a
+    matrix difference measures an arbitrary rotation, not the codec. The transform
+    of a probe X is well defined.
+    """
+    T0 = s0 * (X @ W0.T)
+    T1 = s1 * (X @ W1.T)
+    return {"transform_rel_error": float(np.linalg.norm(T0 - T1) / np.linalg.norm(T0)),
+            "ds_rel": float(abs(s0 - s1) / s0),
+            "note": "matrix dW_frobenius is not reported: it is null-space ambiguous here"}
 
 
 def local_states(n=150, layer=16):
@@ -56,12 +65,15 @@ def main():
     blob = xenocodec.pack_bf16_storage(Bt)
     back = xenocodec.unpack_bf16_storage(blob, tuple(Bt.shape))
     same = bool(torch.equal(back, Bt))
-    W0, s0 = procrustes(B.astype(np.float64), B.astype(np.float64))
+    # baseline is the bf16 cast itself, so the lossless comparison isolates the codec,
+    # not the float32 -> bf16 truncation.
+    X = Bt.float().numpy().astype(np.float64)
+    W0, s0 = procrustes(X, X)
     B2 = back.float().numpy().astype(np.float64)
     W1, s1 = procrustes(B2, B2)
     res["states"] = {"shape": list(B.shape), "raw_bytes": raw, "packed_bytes": len(blob),
                      "ratio": len(blob) / raw, "roundtrip_bit_exact": same,
-                     **key_delta(W0, s0, W1, s1)}
+                     **key_delta(X, W0, s0, W1, s1)}
 
     # lossy contrast: 8-bit block quantizer (32 values per block, per-block scale)
     def q8(x):
@@ -69,9 +81,9 @@ def main():
         s = np.abs(b).max(1, keepdims=True) / 127
         s[s == 0] = 1
         return (np.clip(np.round(b / s), -127, 127) * s).reshape(x.shape)
-    Bl = q8(B.astype(np.float64))
+    Bl = q8(X)
     Wl, sl = procrustes(Bl, Bl)
-    res["states_lossy_8bit"] = key_delta(W0, s0, Wl, sl)
+    res["states_lossy_8bit"] = key_delta(X, W0, s0, Wl, sl)
 
     # ---- Part 2: a real weight matrix and a real input
     from huggingface_hub import hf_hub_download

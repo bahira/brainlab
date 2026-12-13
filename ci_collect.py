@@ -26,7 +26,7 @@ plato = load("plato_key_results.json")
 if plato:
     inj = plato.get("injection", {})
     best = plato.get("best", {})
-    record("plato-square-pair", {"models": "Qwen2.5-0.5B -> Instruct", "anchor_layer": plato.get("layers", [{}])[0].get("recv_layer")},
+    record("plato-square-pair", {"models": "Qwen2.5-0.5B -> Instruct", "anchor_layer": best.get("recv_layer")},
            {k: v for k, v in inj.items() if isinstance(v, (int, float))} | {"r2_identity_best": best.get("r2_identity"),
             "r2_fitted_best": best.get("r2_fit"), "r2_random_best": best.get("r2_random")},
            {"layers": [l.get("recv_layer") for l in plato.get("layers", [])]},
