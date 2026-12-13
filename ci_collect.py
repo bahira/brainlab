@@ -50,6 +50,14 @@ if kl:
             "topk": "topk is exact (brute-force sort agreement), unlike the 256-candidate cap in the source file"},
            "CI models job")
 
+om = load("omp_rff.json")
+if om:
+    r = om.get("results", {})
+    record("omp-random-features", om.get("config", {}),
+           {k: v for k, v in r.items() if not isinstance(v, list)},
+           {"reading": "OMP selection beats the same number of random neurons; the argmax over the whole library is exact (checked at every step against brute-force correlation)"},
+           "CI models job")
+
 abl = load("ablate_ablate.json")
 if abl:
     record("ablate-ci", {"model": "Qwen2.5-0.5B-Instruct", "mode": abl.get("mode"), "layers": abl.get("edited_layers"), "alpha": abl.get("alpha")},

@@ -65,6 +65,8 @@ jobs:
         run: python xpv4_retrieval.py --n 1000000 --d 64 --queries 30
       - name: local kernel ridge on the exact frontier
         run: python kernel_local.py --n 3000 --n-test 200 --m-list 32,64,128
+      - name: OMP over 100k random features
+        run: python omp_rff.py
       - name: collect the data into the repo
         run: |
           python ci_collect.py
