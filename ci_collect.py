@@ -22,14 +22,19 @@ def load(name):
         return None
 
 
-plato = load("plato_key_results.json")
-if plato:
+for fname, name in [("plato_key_results.json", "plato-square-pair"),
+                    ("plato_key_1_5b.json", "plato-square-pair-1.5B")]:
+    plato = load(fname)
+    if not plato:
+        continue
     inj = plato.get("injection", {})
     best = plato.get("best", {})
-    record("plato-square-pair", {"models": "Qwen2.5-0.5B -> Instruct", "anchor_layer": best.get("recv_layer")},
+    record(name, {"donor": inj.get("donor_model"), "recv": inj.get("recv_model"),
+                  "dtype": inj.get("dtype"), "anchor_layer": best.get("recv_layer")},
            {k: v for k, v in inj.items() if isinstance(v, (int, float))} | {"r2_identity_best": best.get("r2_identity"),
             "r2_fitted_best": best.get("r2_fit"), "r2_random_best": best.get("r2_random")},
-           {"layers": [l.get("recv_layer") for l in plato.get("layers", [])]},
+           {"layers": [l.get("recv_layer") for l in plato.get("layers", [])],
+            **({"reading": "1.5B is the scaling test of the identity result: if identity R2 stays ~1 at the matching layer, the finding is not a small-model artifact"} if "1_5b" in fname else {})},
            "CI models job")
 
 xnt = load("xnt_plato_result.json")

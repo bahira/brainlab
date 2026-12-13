@@ -59,6 +59,8 @@ jobs:
         run: python xnt_plato.py
       - name: Plato's Key, square pair
         run: python plato_key_real.py --n 700 --donor-layer 16 --recv-layers 4 8 12 16 20 --inject-n 60
+      - name: Plato's Key, 1.5B pair (does identity alignment scale with width?)
+        run: python plato_key_real.py --n 400 --donor-model Qwen/Qwen2.5-1.5B --recv-model Qwen/Qwen2.5-1.5B-Instruct --dtype bfloat16 --donor-layer 16 --recv-layers 8 12 16 20 --inject-n 40 --out plato_key_1_5b.json
       - name: abliteration
         run: python ablate.py --mode ablate
       - name: xpv4 index at 1M

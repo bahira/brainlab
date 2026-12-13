@@ -99,27 +99,46 @@ def kl(p_logits, q_logits):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=500)
+    ap.add_argument("--donor-model", default="Qwen/Qwen2.5-0.5B")
+    ap.add_argument("--recv-model", default="Qwen/Qwen2.5-0.5B-Instruct")
+    ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"],
+                    help="bfloat16 halves the RAM: 2 models of 1.5B do not fit a 7 GB runner in fp32")
     ap.add_argument("--donor-layer", type=int, default=16)
     ap.add_argument("--recv-layers", type=int, nargs="+", default=[8, 12, 16, 20])
     ap.add_argument("--inject-n", type=int, default=60)
+    ap.add_argument("--out", default="plato_key_results.json", help="output JSON name (models job runs several pairs)")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     random.seed(a.seed); torch.manual_seed(a.seed)
+    dt = torch.float32 if a.dtype == "float32" else torch.bfloat16
+    # the cache key must carry the model: a 1.5B run must never silently reuse 0.5B states
+    tag_d = a.donor_model.split("/")[-1]
+    tag_r = a.recv_model.split("/")[-1]
 
-    donor = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B", dtype=torch.float32).eval()
-    recv = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct", dtype=torch.float32).eval()
-    tok = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
+    tok = AutoTokenizer.from_pretrained(a.recv_model)
     tok.pad_token = tok.pad_token or tok.eos_token
     texts = corpus(a.n)
     print(f"{len(texts)} anchors", flush=True)
-
-    t0 = time.time()
-    A = states_multi(donor, tok, texts, [a.donor_layer], cache=OUT / f"states_donor_n{len(texts)}_L{a.donor_layer}.npz")[a.donor_layer]
-    print(f"donor states {A.shape} in {time.time()-t0:.0f}s", flush=True)
     ntr = len(texts) * 4 // 5
+    test = texts[ntr:ntr + a.inject_n]
+
+    # ---- phase 1: donor only, then free it (memory: one model at a time)
+    donor = AutoModelForCausalLM.from_pretrained(a.donor_model, dtype=dt).eval()
+    t0 = time.time()
+    A = states_multi(donor, tok, texts, [a.donor_layer],
+                     cache=OUT / f"states_{tag_d}_n{len(texts)}_L{a.donor_layer}.npz")[a.donor_layer]
+    A_t = states_multi(donor, tok, test, [a.donor_layer],
+                       cache=OUT / f"states_{tag_d}_test{len(test)}_L{a.donor_layer}.npz")[a.donor_layer]
+    Dlog = logits_at(donor, tok, test)
+    print(f"donor states {A.shape} in {time.time()-t0:.0f}s", flush=True)
+    del donor
+    import gc; gc.collect()
+
+    # ---- phase 2: receiver only; fitting is pure numpy on the cached donor states
+    recv = AutoModelForCausalLM.from_pretrained(a.recv_model, dtype=dt).eval()
     results = []
     Bs = states_multi(recv, tok, texts, sorted(set(a.recv_layers + [a.recv_layers[0]])),
-                     cache=OUT / f"states_recv_n{len(texts)}.npz")
+                      cache=OUT / f"states_{tag_r}_n{len(texts)}.npz")
     for L in a.recv_layers:
         B = Bs[L]
         R, s = procrustes(A[:ntr], B[:ntr])
@@ -136,9 +155,6 @@ def main():
     L = best["recv_layer"]
     B = Bs[L]
     R, s = procrustes(A[:ntr], B[:ntr])
-    test = texts[ntr:ntr + a.inject_n]
-    A_t = states_multi(donor, tok, test, [a.donor_layer], cache=OUT / f"states_donor_test{len(test)}_L{a.donor_layer}.npz")[a.donor_layer]
-    Dlog = logits_at(donor, tok, test)
     Rlog = logits_at(recv, tok, test)
     Ilog = logits_at(recv, tok, test, inject=(R, s, A_t), layer=L)
     rng = np.random.default_rng(a.seed)
@@ -151,14 +167,15 @@ def main():
     print(f"top-1 agreement with donor: baseline {agreement(Rlog, Dlog):.3f}  injected {agreement(Ilog, Dlog):.3f}  identity {agreement(Idlog, Dlog):.3f}  random-R {agreement(Clog, Dlog):.3f}")
     print(f"KL(donor || receiver):      baseline {kl(Dlog, Rlog):.3f}  injected {kl(Dlog, Ilog):.3f}  identity {kl(Dlog, Idlog):.3f}  random-R {kl(Dlog, Clog):.3f}")
     print(f"KL(receiver || donor):      baseline {kl(Rlog, Dlog):.3f}  injected {kl(Ilog, Dlog):.3f}  identity {kl(Idlog, Dlog):.3f}  random-R {kl(Clog, Dlog):.3f}")
-    summary = {"donor_layer": a.donor_layer, "recv_layer": int(L), "n_test": len(test),
+    summary = {"donor_model": a.donor_model, "recv_model": a.recv_model, "dtype": a.dtype,
+               "donor_layer": a.donor_layer, "recv_layer": int(L), "n_test": len(test),
                "top1_baseline": float(agreement(Rlog, Dlog)), "top1_injected": float(agreement(Ilog, Dlog)),
                "top1_identity": float(agreement(Idlog, Dlog)), "top1_random": float(agreement(Clog, Dlog)),
                "kl_d_r_baseline": float(kl(Dlog, Rlog)), "kl_d_r_injected": float(kl(Dlog, Ilog)),
                "kl_d_r_identity": float(kl(Dlog, Idlog)), "kl_d_r_random": float(kl(Dlog, Clog)),
                "kl_r_d_baseline": float(kl(Rlog, Dlog)), "kl_r_d_injected": float(kl(Ilog, Dlog)),
                "kl_r_d_identity": float(kl(Idlog, Dlog)), "kl_r_d_random": float(kl(Clog, Dlog))}
-    (OUT / "plato_key_results.json").write_text(json.dumps({"layers": results, "best": best, "injection": summary}, indent=1))
+    (OUT / a.out).write_text(json.dumps({"layers": results, "best": best, "injection": summary}, indent=1))
 
 if __name__ == "__main__":
     main()
