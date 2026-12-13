@@ -1,6 +1,6 @@
 # Report
 
-Generated from 5 artifact(s): 5 valid, 0 invalid.
+Generated from 6 artifact(s): 6 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -183,4 +183,28 @@ certificate vs paired bootstrap scored against the known effect; cert_coverage i
 | `limit` | bootstrap resamples capped at 400 for speed; gate default is 2000 |
 
 _git head: 73476cb · 2026-12-13T15:12:28.497497Z_
+
+## xl-parity
+
+xl_parity.py run by a subagent; xeno-lang clone untouched
+
+### results
+
+| key | value |
+|---|---|
+| `cases` | 25 |
+| `pass` | 18 |
+| `fail` | 7 |
+| `errors` | 0 |
+| `max_abs_error` | 3.8e-07 |
+| `failing` | ["gelu_f32 (all shapes)", "tanh_f32 (128,1000)"] |
+
+### controls
+
+| key | value |
+|---|---|
+| `reading` | failures are ulp-level in absolute terms (1e-7..4e-7); the relative metric blows up near zero, where tanh_fast=(e-1)/(e+1) cancels |
+| `upstream_claim` | xeno-lang README reports 73/73 parity with its own metric, not this strict one |
+
+_git head: 47956ad · 2026-12-13T15:13:34.296246Z_
 
