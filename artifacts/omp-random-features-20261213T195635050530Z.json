@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "omp-random-features",
+  "timestamp": "2026-12-13T19:56:35.050530Z",
+  "git_head": "c91cca6",
+  "config": {
+    "n_train": 100,
+    "n_test": 1000,
+    "atoms": 100000,
+    "k": 12,
+    "sigma": 1.0,
+    "lam": 1e-06,
+    "seed": 0
+  },
+  "results": {
+    "omp_mse": 0.007223939869923164,
+    "random_mse": 0.1088848258142069,
+    "ratio_random_over_omp": 15.07277576707806,
+    "r2_omp": 0.9960132399883438,
+    "argmax_exact_all_steps": true
+  },
+  "controls": {
+    "reading": "OMP selection beats the same number of random neurons; the argmax over the whole library is exact (checked at every step against brute-force correlation)"
+  },
+  "notes": "CI models job"
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "sparse-qsim",
+  "timestamp": "2026-12-13T19:56:35.055293Z",
+  "git_head": "c91cca6",
+  "config": {
+    "source": "xeno-quantum top20.c #15"
+  },
+  "results": {
+    "top20_nonzero": 128,
+    "top20_norm": 0.9999999999999999,
+    "top20_sparse_bytes": 1536,
+    "top20_dense_bytes": 8388608,
+    "wall_qubits": 16,
+    "wall_compression_ratio": 1.0,
+    "grover_exact_prob": 0.9999868295189719,
+    "grover_keep_fraction": 0.003997802734375,
+    "grover_pruned_mass": 1.3118228374773022e-05,
+    "grover_certified_amp_bound": 0.003621909492901917,
+    "grover_argmax_is_marked": 1
+  },
+  "controls": {
+    "reading": "the 1.5 KiB figure is 128 nonzeros out of 2^20: real as a representation, trivial as a circuit; the wall shows the sparse form compresses nothing once the state is dense; in Grover the pruned vector has norm sqrt(pruned_mass), so any amplitude moves by at most that - recall is empirical, the bound is the guarantee"
+  },
+  "notes": "CI models job"
+}

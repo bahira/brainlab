@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "name": "plato-square-pair",
+  "timestamp": "2026-12-13T19:56:35.042884Z",
+  "git_head": "c91cca6",
+  "config": {
+    "donor": "Qwen/Qwen2.5-0.5B",
+    "recv": "Qwen/Qwen2.5-0.5B-Instruct",
+    "dtype": "float32",
+    "anchor_layer": 16
+  },
+  "results": {
+    "donor_layer": 16,
+    "recv_layer": 16,
+    "n_test": 60,
+    "top1_baseline": 0.7166666666666667,
+    "top1_injected": 0.6833333333333333,
+    "top1_identity": 0.7833333333333333,
+    "top1_random": 0.0,
+    "kl_d_r_baseline": 0.30123013257980347,
+    "kl_d_r_injected": 0.25509896874427795,
+    "kl_d_r_identity": 0.16719725728034973,
+    "kl_d_r_random": 10.142718315124512,
+    "kl_r_d_baseline": 0.27095431089401245,
+    "kl_r_d_injected": 0.23366650938987732,
+    "kl_r_d_identity": 0.15558868646621704,
+    "kl_r_d_random": 10.286648750305176,
+    "r2_identity_best": 0.9708503796093668,
+    "r2_fitted_best": 0.8823260068893433,
+    "r2_random_best": -1.04926660581366
+  },
+  "controls": {
+    "layers": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ]
+  },
+  "notes": "CI models job"
+}

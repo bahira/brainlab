@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "name": "gibbs-pauli",
+  "timestamp": "2026-12-13T19:56:35.053732Z",
+  "git_head": "c91cca6",
+  "config": {
+    "qubits": 20,
+    "dim": 128,
+    "instances": 2,
+    "beta": [
+      2.0,
+      8.0
+    ],
+    "seed": 0
+  },
+  "results": {
+    "ground_energy_err": 1.7763568394002505e-15,
+    "lnz_err_closed": 2.6062707547680475e-11,
+    "lnz_err_brute": 2.6048496692965273e-11,
+    "closed_vs_brute": 1.4210854715202004e-14,
+    "ev_err": 1.575024555222626e-10,
+    "bounds_width": 0.10759191793768252,
+    "all_bounds_contain_exact": true
+  },
+  "controls": {
+    "opened_by_beta": {
+      "2.0": 0.9505615234375,
+      "8.0": 0.080810546875
+    },
+    "neff_by_beta": {
+      "2.0": 294.58812113017143,
+      "8.0": 3.6677843046043543
+    },
+    "reading": "the two independent oracles (closed form and brute force) agree, so an index error would be visible; opened is the fraction of blocks the pruning had to touch - it only prunes at low temperature, at beta=2 the certified tail covers the whole spectrum"
+  },
+  "notes": "CI models job"
+}

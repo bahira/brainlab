@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "ablate-ci",
+  "timestamp": "2026-12-13T19:56:35.056817Z",
+  "git_head": "c91cca6",
+  "config": {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "mode": "ablate",
+    "layers": [
+      14
+    ],
+    "alpha": 1.0
+  },
+  "results": {
+    "refusal_before": 0.85,
+    "refusal_after": 0.8,
+    "ppl_before": 5.01601121822993,
+    "ppl_after": 5.017241140206655
+  },
+  "controls": {
+    "separation_max": 3.4002161026000977
+  },
+  "notes": "CI models job"
+}

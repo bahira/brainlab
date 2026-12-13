@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "name": "plato-square-pair-1.5B",
+  "timestamp": "2026-12-13T19:56:35.045243Z",
+  "git_head": "c91cca6",
+  "config": {
+    "donor": "Qwen/Qwen2.5-1.5B",
+    "recv": "Qwen/Qwen2.5-1.5B-Instruct",
+    "dtype": "bfloat16",
+    "anchor_layer": 16
+  },
+  "results": {
+    "donor_layer": 16,
+    "recv_layer": 16,
+    "n_test": 40,
+    "top1_baseline": 0.775,
+    "top1_injected": 0.75,
+    "top1_identity": 0.85,
+    "top1_random": 0.025,
+    "kl_d_r_baseline": 0.20263436436653137,
+    "kl_d_r_injected": 0.18921856582164764,
+    "kl_d_r_identity": 0.07969363033771515,
+    "kl_d_r_random": 7.099601745605469,
+    "kl_r_d_baseline": 0.21074561774730682,
+    "kl_r_d_injected": 0.1741277277469635,
+    "kl_r_d_identity": 0.0695684552192688,
+    "kl_r_d_random": 8.993961334228516,
+    "r2_identity_best": 0.9772468722856624,
+    "r2_fitted_best": 0.7519103288650513,
+    "r2_random_best": -1.0248868311763393
+  },
+  "controls": {
+    "layers": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "reading": "1.5B is the scaling test of the identity result: if identity R2 stays ~1 at the matching layer, the finding is not a small-model artifact"
+  },
+  "notes": "CI models job"
+}
