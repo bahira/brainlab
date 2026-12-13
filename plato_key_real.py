@@ -42,6 +42,26 @@ def states(model, tok, texts, layer, batch=8):
     return torch.cat(hs).numpy()
 
 @torch.no_grad()
+def states_multi(model, tok, texts, layers, batch=8, cache=None):
+    """One forward per text for ALL requested layers (hidden_states is already computed in full)."""
+    if cache and Path(cache).exists():
+        z = np.load(cache)
+        if all(f"L{L}" in z for L in layers) and z["n"] == len(texts):
+            return {L: z[f"L{L}"] for L in layers}
+    got = {L: [] for L in layers}
+    for i in range(0, len(texts), batch):
+        enc = tok(texts[i:i + batch], return_tensors="pt", padding=True, truncation=True, max_length=48)
+        out = model(**enc, output_hidden_states=True)
+        last = enc["attention_mask"].sum(1) - 1
+        for L in layers:
+            h = out.hidden_states[L]
+            got[L].append(h[torch.arange(h.shape[0]), last].float())
+    res = {L: torch.cat(v).numpy() for L, v in got.items()}
+    if cache:
+        np.savez(cache, n=len(texts), **{f"L{L}": v for L, v in res.items()})
+    return res
+
+@torch.no_grad()
 def logits_at(model, tok, texts, inject=None, layer=None, batch=8):
     """inject: (R, s, donor_states) applied to the last-token state at `layer`."""
     res = []
@@ -104,22 +124,24 @@ def main():
     t0 = time.time()
     A = states(donor, tok, texts, a.donor_layer)
     print(f"donor states {A.shape} in {time.time()-t0:.0f}s", flush=True)
-    ntr = int(len(texts) * 0.8)
+    ntr = len(texts) * 4 // 5
     results = []
+    Bs = states_multi(recv, tok, texts, sorted(set(a.recv_layers + [a.recv_layers[0]])),
+                     cache=OUT / f"states_recv_n{len(texts)}.npz")
     for L in a.recv_layers:
-        B = states(recv, tok, texts, L)
+        B = Bs[L]
         R, s = procrustes(A[:ntr], B[:ntr])
         base = r2(A[ntr:], B[ntr:], np.eye(A.shape[1]), 1.0)
         fit = r2(A[ntr:], B[ntr:], R, s)
         rng = np.random.default_rng(a.seed)
-        Q, _ = np.linalg.qr(rng.standard_normal(A.shape))
+        Q, _ = np.linalg.qr(rng.standard_normal((A.shape[1], A.shape[1])))
         ctrl = r2(A[ntr:], B[ntr:], Q, s)
         print(f"L{L:>2}: R2 identity {base:6.3f}  fitted {fit:6.3f}  random {ctrl:6.3f}  s={s:.3f}", flush=True)
         results.append({"recv_layer": L, "r2_identity": base, "r2_fit": fit, "r2_random": ctrl, "scale": s})
 
     best = max(results, key=lambda r: r["r2_fit"])
     L = best["recv_layer"]
-    B = states(recv, tok, texts, L)
+    B = Bs[L]
     R, s = procrustes(A[:ntr], B[:ntr])
     test = texts[ntr:ntr + a.inject_n]
     A_t = states(donor, tok, test, a.donor_layer)
@@ -127,7 +149,7 @@ def main():
     Rlog = logits_at(recv, tok, test)
     Ilog = logits_at(recv, tok, test, inject=(R, s, A_t), layer=L)
     rng = np.random.default_rng(a.seed)
-    Q, _ = np.linalg.qr(rng.standard_normal(A.shape))
+    Q, _ = np.linalg.qr(rng.standard_normal((A.shape[1], A.shape[1])))
     Clog = logits_at(recv, tok, test, inject=(Q, s, A_t), layer=L)
     print(f"\nbest pair: donor L{a.donor_layer} -> receiver L{L}, {len(test)} sentences", flush=True)
     print(f"top-1 agreement with donor: baseline {agreement(Rlog, Dlog):.3f}  injected {agreement(Ilog, Dlog):.3f}  random-R {agreement(Clog, Dlog):.3f}")
