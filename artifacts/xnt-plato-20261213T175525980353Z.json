@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "name": "xnt-plato",
+  "timestamp": "2026-12-13T17:55:25.980353Z",
+  "git_head": "4e611fe",
+  "config": {
+    "question": "does lossless weight compression change Plato's Key?"
+  },
+  "results": {
+    "shape": [
+      150,
+      896
+    ],
+    "raw_bytes": 268800,
+    "packed_bytes": 181190,
+    "ratio": 0.6740699404761905,
+    "roundtrip_bit_exact": true,
+    "dW_frobenius": 1.2929728467651127,
+    "ds_rel": 2.2204460492503116e-16,
+    "weights_shape": [
+      896,
+      896
+    ],
+    "weights_raw_bytes": 1605632,
+    "weights_packed_bytes": 1098072,
+    "weights_ratio": 0.6838877152423469,
+    "weights_weight_bit_exact_vs_bf16": true,
+    "weights_layer_output_max_abs_diff": 0.0,
+    "weights_layer_output_rel": 0.0,
+    "key_raw_bytes": 1605632,
+    "key_packed_bytes": 1063630,
+    "key_ratio": 0.6624369718590561,
+    "key_bf16_rel_error": 0.0016634643025240493
+  },
+  "controls": {
+    "lossy_8bit_contrast": {
+      "dW_frobenius": 1.2917000024384004,
+      "ds_rel": 2.2204460492503116e-16
+    }
+  },
+  "notes": "CI models job"
+}
