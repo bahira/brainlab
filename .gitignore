@@ -8,3 +8,6 @@ ctrl_*.txt
 plato_out.txt
 plato_err.txt
 states_*.npz
+xpv4_retrieval.json
+plato_key_results.json
+xnt_plato_result.json
