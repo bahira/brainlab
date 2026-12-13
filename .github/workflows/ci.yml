@@ -1,3 +1,43 @@
+name: CI
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.10" }
+      - run: pip install numpy omega-inference
+      - name: artifact schema
+        run: python tests_artifacts.py
+      - name: certified gate
+        run: python gate.py --demo
+      - name: transfer self-test
+        run: python transfer.py
+      - name: power table
+        run: python power.py
+      - name: generate report
+        run: python report.py --out docs/REPORT.md
+      - uses: actions/upload-artifact@v4
+        with: { name: report, path: docs/REPORT.md }
+
+  kernels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: xeno-llamacpp with the pshufb patch
+        run: |
+          git clone --depth 1 https://github.com/bahira/xeno-llamacpp.git /tmp/xl
+          git -C /tmp/xl apply "$GITHUB_WORKSPACE/bench-pshufb.patch"
+      - name: q8 type test
+        run: |
+          cd /tmp/xl && gcc -O3 -march=native -mbmi2 test_xeno_types.c -o t -lm && ./t
+      - name: gather vs pshufb
+        run: gcc -O3 -march=native -mbmi2 -I /tmp/xl bench-q8dot.c -o b -lm && ./b
+
   models:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
