@@ -83,6 +83,21 @@ if gb:
             "reading": gb.get("reading")},
            "CI models job")
 
+sq = load("sparse_qsim.json")
+if sq:
+    t20, wall = sq.get("top20_circuit", {}), sq.get("hadamard_wall", {})
+    g = sq.get("grover", [{}])[0]
+    record("sparse-qsim", {"source": "xeno-quantum top20.c #15"},
+           {"top20_nonzero": t20.get("nonzero"), "top20_norm": t20.get("norm"),
+            "top20_sparse_bytes": t20.get("sparse_bytes_est"), "top20_dense_bytes": t20.get("dense_bytes"),
+            "wall_qubits": wall.get("qubits"), "wall_compression_ratio": wall.get("compression_ratio"),
+            "grover_exact_prob": g.get("exact_marked_prob"), "grover_keep_fraction": g.get("keep_fraction"),
+            "grover_pruned_mass": g.get("pruned_mass"),
+            "grover_certified_amp_bound": g.get("certified_amplitude_error_bound"),
+            "grover_argmax_is_marked": g.get("argmax_is_marked")},
+           {"reading": sq.get("reading")},
+           "CI models job")
+
 abl = load("ablate_ablate.json")
 if abl:
     record("ablate-ci", {"model": "Qwen2.5-0.5B-Instruct", "mode": abl.get("mode"), "layers": abl.get("edited_layers"), "alpha": abl.get("alpha")},

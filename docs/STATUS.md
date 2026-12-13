@@ -22,6 +22,7 @@ Légende : `DONE` livré et vérifié · `RUN` en cours · `CPU` écrit, bloqué
 - `omp_rff.py` : OMP sur 100k neurones aléatoires, argmax exact par l'index à chaque étape, ridge refit, contrôle neurones aléatoires (15×).
 - `plato_adjoint.py` : adjoint de Plato's Key (port de `xpv4-plato-telepathy`, D=64/128), zéro reconstruction de l'index donneur.
 - `gibbs_pauli.py` : Gibbs/état fondamental sur 2^20 sommets Pauli-Z contre forme close et force brute (port de `xpv4-quantum-d128`).
+- `sparse_qsim.py` : circuit creux de `xeno-quantum` reproduit, mur de Hadamard (aucune compression), Grover élagué avec borne d'erreur certifiée.
 - `sft/` : extraction des logs (20 conversations, 203 216 tokens), analyse du corpus, script LoRA.
 - `docs/` : le plan, les top 25/50, le rapport généré, l'état ci-dessus.
 

@@ -16,3 +16,4 @@ omp_rff.json
 plato_key_1_5b.json
 plato_adjoint.json
 gibbs_pauli.json
+sparse_qsim.json
