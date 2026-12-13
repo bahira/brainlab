@@ -114,7 +114,7 @@ def main():
     ap.add_argument("--mode", choices=["ablate", "add", "steer"], default="ablate")
     ap.add_argument("--layers", type=int, nargs="+", default=[])
     ap.add_argument("--alpha", type=float, default=1.0)
-    ap.add_argument("--n-eval", type=int, default=20)
+    ap.add_argument("--n-eval", type=int, default=40)  # power.py: 40 prompts give 84% power on a 20% refusal change
     ap.add_argument("--layer-range", default="8-20")
     ap.add_argument("--max-new", type=int, default=40)
     a = ap.parse_args()
