@@ -32,7 +32,16 @@ def main():
         check("neff in range", 1.0 <= r["neff"] <= len(K), f"neff={r['neff']:.1f}")
     check("o1 exact", agree == 20, f"{agree}/20")
     check("o2 exact", max_err < 1e-9, f"max_err={max_err:.2e}")
-    check("o1 prunes", np.mean(opened) < 1.0, f"mean opened={np.mean(opened):.3f}")
+    # pruning needs a needle AND coherent blocks: sort by cluster so each block
+    # holds one cluster, as a real index over structured data would.
+    centers = rng.standard_normal((8, 32))
+    lab = rng.integers(0, 8, 5000)
+    Kc = centers[lab] + 0.1 * rng.standard_normal((5000, 32))
+    Kc = Kc[np.argsort(lab)]
+    idc = XPv4Index(Kc, block=256)
+    t, frac = idc.o1(centers[0])
+    check("o1 prunes with a needle", frac < 0.8, f"opened={frac:.3f}")
+    check("needle exact", t == brute(centers[0], Kc)["t"])
 
     # masked query = exact marginalization over active dims, never zero-fill
     mask = np.zeros(32)

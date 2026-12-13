@@ -75,26 +75,40 @@ class XPv4Index:
                 best, best_t = scores[t], b * self.B + t
         return best_t, opened / self.nb
 
+    def _max_score(self, q, mask):
+        """Exact max score, same pruning as o1: never an upper bound."""
+        ub = self._bounds(q, mask)
+        order = np.argsort(-ub)
+        best = -np.inf
+        for b in order:
+            if ub[b] <= best:
+                break
+            s = self.Kp[b] @ (q * mask)
+            s[~self.valid[b]] = -np.inf
+            best = max(best, float(s.max()))
+        return best
+
     def o2(self, q, beta=1.0, mask=None, values=None, grad=False):
         """Exact ln Z (and E[V], and dE[V]/dq if grad) up to the e^-28 tail bound.
 
-        The gradient is the kernel-covariance identity dE[V]/dq = beta * Cov(V, <q, K>):
-        one pass gives the expectation and its gradient, no re-query.
+        ln Z = beta*m + log sum_t exp(beta*(<q,K_t> - m)) with m the EXACT max score:
+        an upper bound as reference silently shifts ln Z by (beta-1)*(bound-max).
+        The gradient is the kernel-covariance identity dE[V]/dq = beta * Cov(V, <q, K>).
         """
         mask = np.ones(self.D) if mask is None else mask
         if values is not None and len(values) < self.nb * self.B:
             values = np.concatenate([values, np.zeros(self.nb * self.B - len(values))])
+        m = self._max_score(q, mask)
         ub = self._bounds(q, mask)
         order = np.argsort(-ub)
-        best = ub[order[0]] if len(order) else 0.0
         terms, vterms, kterms, vkterms, opened = [], [], [], [], 0
         for b in order:
-            if ub[b] < best - E28 / beta:
+            if ub[b] < m - E28 / beta:
                 break
             opened += 1
             s = self.Kp[b] @ (q * mask)
             s[~self.valid[b]] = -np.inf       # padding is not a key
-            w = np.exp(beta * (s - best))
+            w = np.exp(beta * (s - m))
             terms.append(w)
             if values is not None:
                 vb = values[b * self.B:(b + 1) * self.B]
@@ -104,7 +118,7 @@ class XPv4Index:
                     vkterms.append((w * vb) @ self.Kp[b])
         w = np.concatenate(terms)
         W = w.sum()
-        lnz = best + np.log(W)
+        lnz = beta * m + np.log(W)
         # Neff: effective number of keys actually contributing
         neff = float(W ** 2 / np.sum(w ** 2))
         out = {"lnZ": float(lnz), "neff": neff, "opened": opened / self.nb}
@@ -122,7 +136,7 @@ def brute(q, K, mask=None, beta=1.0, values=None):
     s = K @ (q * (np.ones(K.shape[1]) if mask is None else mask))
     t = int(np.argmax(s))
     w = np.exp(beta * (s - s.max()))
-    out = {"t": t, "lnZ": float(s.max() + np.log(w.sum()))}
+    out = {"t": t, "lnZ": float(beta * s.max() + np.log(w.sum()))}
     if values is not None:
         out["EV"] = float((w @ values) / w.sum())
     return out
