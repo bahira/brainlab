@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "pshufb-lut-port",
+  "timestamp": "2026-12-13T13:39:51.364860Z",
+  "git_head": "b6fcfae",
+  "config": {
+    "kernel": "xeno_vec_dot_q8_f32_avx2",
+    "file": "xeno-llamacpp/xeno_ggml_types.h",
+    "change": "i32gather -> shuffle_epi8"
+  },
+  "results": {
+    "ratio_pshufb_over_gather": 1.48,
+    "gather_Gweight_s": 0.66,
+    "pshufb_Gweight_s": 0.98,
+    "bit_identical": true,
+    "test": "ALL CHECKS PASS",
+    "avx2_vs_scalar_rel": 9e-07
+  },
+  "controls": {
+    "earlier_run_ratio": 1.23,
+    "note": "absolute Gweight/s drift with machine load; the within-process ratio is the reliable number"
+  },
+  "notes": "2-core i7-7660U, machine loaded by 2 model jobs; ratio measured within the same process"
+}
