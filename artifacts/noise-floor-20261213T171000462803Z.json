@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "noise-floor",
+  "timestamp": "2026-12-13T17:10:00.462803Z",
+  "git_head": "7777a94",
+  "config": {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "prompts": 8,
+    "decoding": "greedy"
+  },
+  "results": {
+    "same_seed_max_abs_diff": 0.0,
+    "same_seed_argmax_agreement": 1.0,
+    "diff_seed_kl": 0.0,
+    "diff_seed_argmax_agreement": 1.0
+  },
+  "controls": {
+    "reading": "greedy decoding is seed-independent: the noise floor is zero here; sampling or multi-thread reduction order is where noise would appear"
+  },
+  "notes": "controls.py --mode noise"
+}

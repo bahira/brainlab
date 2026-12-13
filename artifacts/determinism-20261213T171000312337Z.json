@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "determinism",
+  "timestamp": "2026-12-13T17:10:00.312337Z",
+  "git_head": "7777a94",
+  "config": {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "seed": 0,
+    "metric": "training-style CE loss on one prompt"
+  },
+  "results": {
+    "loss_a": 1.2660009,
+    "loss_b": 1.2660009,
+    "identical": true,
+    "abs_diff": 0.0
+  },
+  "controls": {
+    "meaning": "two runs, same seed, bit-for-bit equal loss on this CPU build"
+  },
+  "notes": "controls.py --mode determinism"
+}

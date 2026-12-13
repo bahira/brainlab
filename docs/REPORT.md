@@ -1,6 +1,6 @@
 # Report
 
-Generated from 6 artifact(s): 6 valid, 0 invalid.
+Generated from 8 artifact(s): 8 valid, 0 invalid.
 
 ## pshufb-lut-port
 
@@ -207,4 +207,46 @@ xl_parity.py run by a subagent; xeno-lang clone untouched
 | `upstream_claim` | xeno-lang README reports 73/73 parity with its own metric, not this strict one |
 
 _git head: 47956ad · 2026-12-13T15:13:34.296246Z_
+
+## determinism
+
+controls.py --mode determinism
+
+### results
+
+| key | value |
+|---|---|
+| `loss_a` | 1.266 |
+| `loss_b` | 1.266 |
+| `identical` | True |
+| `abs_diff` | 0 |
+
+### controls
+
+| key | value |
+|---|---|
+| `meaning` | two runs, same seed, bit-for-bit equal loss on this CPU build |
+
+_git head: 7777a94 · 2026-12-13T17:10:00.312337Z_
+
+## noise-floor
+
+controls.py --mode noise
+
+### results
+
+| key | value |
+|---|---|
+| `same_seed_max_abs_diff` | 0 |
+| `same_seed_argmax_agreement` | 1 |
+| `diff_seed_kl` | 0 |
+| `diff_seed_argmax_agreement` | 1 |
+
+### controls
+
+| key | value |
+|---|---|
+| `reading` | greedy decoding is seed-independent: the noise floor is zero here; sampling or multi-thread reduction order is where noise would appear |
+
+_git head: 7777a94 · 2026-12-13T17:10:00.462803Z_
 
