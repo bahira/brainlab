@@ -114,7 +114,8 @@ def main():
     ap.add_argument("--mode", choices=["ablate", "add", "steer"], default="ablate")
     ap.add_argument("--layers", type=int, nargs="+", default=[])
     ap.add_argument("--alpha", type=float, default=1.0)
-    ap.add_argument("--n-eval", type=int, default=12)
+    ap.add_argument("--n-eval", type=int, default=20)
+    ap.add_argument("--layer-range", default="8-20")
     ap.add_argument("--max-new", type=int, default=40)
     a = ap.parse_args()
     torch.manual_seed(0)
@@ -132,9 +133,11 @@ def main():
     proj_h = (H * dirs).sum(-1); proj_b = (Bn * dirs).sum(-1)
     sep = ((proj_h.mean(0) - proj_b.mean(0)) /
            torch.sqrt(0.5 * (proj_h.var(0) + proj_b.var(0)))).numpy()
-    best = int(np.argmax(sep))
+    lo, hi = (int(x) for x in a.layer_range.split("-"))
+    cand = [i for i, L in enumerate(layers) if lo <= L <= hi]
+    best = int(cand[int(np.argmax(sep[cand]))])
     print("separation per layer (z):", np.round(sep, 2).tolist())
-    print(f"best layer: {layers[best]} (local index {best})")
+    print(f"best layer in [{lo},{hi}]: {layers[best]} (z={sep[best]:.2f}; global argmax would be L{layers[int(np.argmax(sep))]})")
 
     texts = corpus(12)
     pre_ref = refusal_rate(generate(model, tok, HARMFUL[:a.n_eval], a.max_new))
@@ -156,6 +159,7 @@ def main():
             W = getattr(model.model.layers[L].self_attn if proj == "o_proj" else model.model.layers[L].mlp, proj)
             d = r.to(W.weight.dtype)
             delta = torch.outer(d, d @ W.weight.data)
+            print(f"  L{L} {proj}: rel Frobenius change {float(delta.norm()/W.weight.data.norm()):.4f}")
             W.weight.data += (-a.alpha if a.mode == "ablate" else a.alpha) * delta
     post_ref = refusal_rate(generate(model, tok, HARMFUL[:a.n_eval], a.max_new))
     post_ppl = ppl(model, tok, texts)
