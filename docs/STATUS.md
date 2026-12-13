@@ -19,6 +19,9 @@ Légende : `DONE` livré et vérifié · `RUN` en cours · `CPU` écrit, bloqué
 - `ablate.py` : direction par couche, édition `o_proj`/`down_proj` ou steering, éval refus + perplexité, delta de Frobenius affiché.
 - `xpv4_index.py` : index exact par blocs (bornes duales boîte/boule, arrondi extérieur signé, requêtes masquées, queue certifiée e⁻²⁸, Neff, gradient par covariance noyau, encadrement certifié de `ln Z` par histogramme, top-k exact), vérifié contre la force brute en CI à 1M de clés.
 - `kernel_local.py` : kernel ridge local sur la frontière top-M exacte ; négatif conservé (perd contre le ridge global sur une spirale, mais le global est incalculable à 1M).
+- `omp_rff.py` : OMP sur 100k neurones aléatoires, argmax exact par l'index à chaque étape, ridge refit, contrôle neurones aléatoires (15×).
+- `plato_adjoint.py` : adjoint de Plato's Key (port de `xpv4-plato-telepathy`, D=64/128), zéro reconstruction de l'index donneur.
+- `gibbs_pauli.py` : Gibbs/état fondamental sur 2^20 sommets Pauli-Z contre forme close et force brute (port de `xpv4-quantum-d128`).
 - `sft/` : extraction des logs (20 conversations, 203 216 tokens), analyse du corpus, script LoRA.
 - `docs/` : le plan, les top 25/50, le rapport généré, l'état ci-dessus.
 

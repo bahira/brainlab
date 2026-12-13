@@ -69,6 +69,10 @@ jobs:
         run: python kernel_local.py --n 3000 --n-test 200 --m-list 32,64,128
       - name: OMP over 100k random features
         run: python omp_rff.py
+      - name: Plato adjoint (telepathy) at D=64 and D=128
+        run: python plato_adjoint.py
+      - name: Gibbs over 2^20 Pauli-Z vertices
+        run: python gibbs_pauli.py --qubits 20 --instances 2 --beta 2 8
       - name: collect the data into the repo
         run: |
           python ci_collect.py

@@ -14,3 +14,5 @@ xnt_plato_result.json
 kernel_local.json
 omp_rff.json
 plato_key_1_5b.json
+plato_adjoint.json
+gibbs_pauli.json

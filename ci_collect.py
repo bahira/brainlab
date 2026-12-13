@@ -63,6 +63,26 @@ if om:
            {"reading": "OMP selection beats the same number of random neurons; the argmax over the whole library is exact (checked at every step against brute-force correlation)"},
            "CI models job")
 
+pa = load("plato_adjoint.json")
+if pa:
+    rows = pa.get("results", [])
+    full = [r for r in rows if r.get("rank") == r.get("dim")]
+    record("plato-adjoint", pa.get("config", {}),
+           {f"{r['dim']}_rank{r['rank']}_{k}": v for r in rows for k, v in r.items()
+            if k not in ("dim", "rank") and isinstance(v, (int, float))},
+           {"reading": pa.get("reading"),
+            "full_rank_fit_ok": all(r.get("r2_fit", 0) > 0.99 for r in full) if full else None},
+           "CI models job")
+
+gb = load("gibbs_pauli.json")
+if gb:
+    s = gb.get("summary", {})
+    record("gibbs-pauli", gb.get("config", {}),
+           {k: v for k, v in s.items() if isinstance(v, (int, float, bool))},
+           {"opened_by_beta": s.get("opened_by_beta"), "neff_by_beta": s.get("neff_by_beta"),
+            "reading": gb.get("reading")},
+           "CI models job")
+
 abl = load("ablate_ablate.json")
 if abl:
     record("ablate-ci", {"model": "Qwen2.5-0.5B-Instruct", "mode": abl.get("mode"), "layers": abl.get("edited_layers"), "alpha": abl.get("alpha")},
