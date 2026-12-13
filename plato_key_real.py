@@ -68,7 +68,8 @@ def logits_at(model, tok, texts, inject=None, layer=None, batch=8):
                 h = out[0] if isinstance(out, tuple) else out
                 last = enc["attention_mask"].sum(1) - 1
                 m = torch.tensor(R, dtype=torch.float32) @ d.T
-                h[torch.arange(h.shape[0]), last] = (s * m).T
+                # the model may run in bf16: the injected state must match h's dtype
+                h[torch.arange(h.shape[0]), last] = (s * m).T.to(h.dtype)
                 return out
             handle = model.model.layers[layer - 1].register_forward_hook(hook)
         out = model(**enc)
