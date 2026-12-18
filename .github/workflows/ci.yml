@@ -19,6 +19,8 @@ jobs:
         run: python transfer.py
       - name: xpv4 index self-check
         run: python tests_xpv4.py
+      - name: feed export self-check
+        run: pip install pytest && python -m pytest -q tests_export_feed.py
       - name: power table
         run: python power.py
       - name: generate report
