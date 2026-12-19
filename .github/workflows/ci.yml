@@ -48,6 +48,7 @@ jobs:
     timeout-minutes: 300
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -81,8 +82,9 @@ jobs:
         run: |
           python ci_collect.py
           python report.py --out docs/REPORT.md
-          git config user.name "brainlab-ci"
-          git config user.email "ci@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add artifacts docs/REPORT.md
           git commit -m "ci: model results [skip ci]" || echo "nothing new"
-          git push
+          git push --force origin HEAD:ci/models
+          gh pr create --title "ci: model results" --body "Automated model artifacts from the models job." --head ci/models || echo "PR already open"
