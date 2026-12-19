@@ -85,6 +85,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add artifacts docs/REPORT.md
-          git commit -m "ci: model results [skip ci]" || echo "nothing new"
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "ci: model results [skip ci]"
           git push --force origin HEAD:ci/models
-          gh pr create --title "ci: model results" --body "Automated model artifacts from the models job." --head ci/models || echo "PR already open"
+          gh pr create --title "ci: model results" --body "Automated model artifacts from the models job." --head ci/models
+          gh pr merge ci/models --squash --delete-branch
