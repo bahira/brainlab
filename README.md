@@ -87,10 +87,19 @@ Read the first block as one sentence: a benchmark over 8 prompts has no statisti
 | `text_corpus.py` | repo-local text corpus so every script runs offline and on CI |
 | `sft/` | extraction of local OpenCode logs (20 conversations, 203k tokens), corpus analysis, LoRA SFT script |
 | `bench-pshufb.patch`, `bench-q8dot.c` | the measured `i32gather` -> `pshufb` LUT port for the XENO Q8 GGML kernel (1.48x, bit-identical) |
+| `acceptance_gate.py` | statistical acceptance gate verifying improvements exceed noise controls (`ec442cd`, `9/9` pytest) |
+| `data_hygiene_gate.py` | pure-stdlib Model Specializer data hygiene & anti-leakage gate (`2b06c82`, pre-dedup contamination detection, group-disjoint split, `<1%` skew `accuracy` veto, anti-mock eval verifier, `7/7` pytest) |
+| `loop_retrofit_gate.py` | pure-stdlib `LoopRetrofitGate` (`038fc42`, zero-init identity, compute-matched `--twin` control with exact paired t-test/binomial sign test, Ouro-style depth safety floor, rollout/learner parity with bounded Jeffreys KL, `29/29` combined pytest) |
 
 ## Ground rules
 
 Every claim gets a control: identity map, random rotation, or before/after on the same eval set. A number that does not move outside the control is reported as noise, not as an effect. Negative results stay in the repo.
+
+## Honest Limits
+
+- **Pre-existing `kernels` CI failure**: `.github/workflows/ci.yml` job `kernels` currently fails when applying `bench-pshufb.patch` against `bahira/xeno-llamacpp` (`error: patch failed: xeno_ggml_types.h:103`); the pure-stdlib `fast` job passes on every push.
+- **No GPU / model download in default CI**: `models` runs only via manual `workflow_dispatch`.
+- **Governance gates scope**: `acceptance_gate.py`, `data_hygiene_gate.py`, and `loop_retrofit_gate.py` validate supplied metrics/predictions/splits offline; they do not execute training runs themselves.
 
 ## Docs
 
