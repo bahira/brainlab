@@ -34,7 +34,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: xeno-llamacpp with the pshufb patch
         run: |
-          git clone --depth 1 https://github.com/bahira/xeno-llamacpp.git /tmp/xl
+          # pinned: the patch targets v0.1.0; bump both together
+          git clone --depth 1 --branch v0.1.0 https://github.com/bahira/xeno-llamacpp.git /tmp/xl
           git -C /tmp/xl apply "$GITHUB_WORKSPACE/bench-pshufb.patch"
       - name: q8 type test
         run: |
